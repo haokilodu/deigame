@@ -32,6 +32,7 @@ header h1 small{display:block;font-size:.66rem;color:var(--sub);font-weight:700}
 .stat.debt b{color:var(--bad)}
 .steps{display:flex;gap:4px;margin:8px 0 2px}
 .steps span{flex:1;min-width:0;text-align:center;font-weight:900;padding:5px 1px;border-radius:12px;border:2px solid #D9CBB4;background:linear-gradient(#fff,#F4EBDC);box-shadow:0 3px 0 #D9CBB4;color:var(--sub);line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap;letter-spacing:-.04em;font-size:clamp(6.5px,2.2vw,.66rem)}
+.steps span.wide{font-size:.85rem;padding:8px}
 .steps span i{font-style:normal;font-size:.8rem;line-height:1.1}
 .steps span.on{background:var(--grad);border-color:#D9785A;color:#fff;box-shadow:0 3px 0 #B9573F}
 .steps span.done{opacity:.55}
@@ -150,14 +151,18 @@ main section:first-child{margin-top:10px}
 #hdFull h1{font-size:.68rem;font-weight:700;color:var(--sub);display:flex;align-items:baseline;gap:4px}
 #hdFull h1 small{display:inline;font-size:.6rem}
 #hdFull #hdrPeriod{font-size:.72rem;padding:1px 9px}
-.mtabs{display:flex;gap:4px;position:sticky;top:-18px;background:#F4EBDC;padding:4px;border-radius:14px;z-index:2;margin:12px 0 0}
+.mtop{flex-direction:column;align-items:stretch}.mtop .r1{display:flex;align-items:center}
+.mtabs{display:flex;gap:4px;background:#F4EBDC;padding:4px;border-radius:14px;margin:10px 0 2px}
 .mtab{flex:1;border:none;border-radius:11px;padding:9px 0;font-weight:900;font-size:.9rem;background:transparent;color:var(--sub);cursor:pointer;font-family:inherit}
 .mtab.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(80,50,20,.18)}
-.mreset{text-align:right;margin:8px 2px 0}.mreset .linkbtn{font-size:.75rem}
+.sh-top .mrs{margin-left:auto;margin-right:10px;font-size:.75rem;white-space:nowrap}.mtop h2{white-space:nowrap}
 .mbody section{border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;background:#FFFCF7;box-shadow:none}
 .nm{white-space:nowrap}
 .item .main{min-width:0}
 .presrow{background:#F3FAF5;border-color:#BFE3CB;margin:8px 0 12px;cursor:default}
+button.stat{font-family:inherit;color:inherit;cursor:pointer;box-shadow:0 2px 0 var(--line)}button.stat:active{transform:translateY(1px)}
+.stat.org span{color:var(--ink)}.hs.org{cursor:pointer;text-decoration:underline dotted}
+section.plain{border:none;box-shadow:none;padding:0;margin:0;background:none}
 </style>
 </head>
 <body>
@@ -167,13 +172,13 @@ main section:first-child{margin-top:10px}
     <div class="stat pw"><b id="sPower">0</b><span>チームの仕事力</span></div>
     <div class="stat"><b id="sCoins">0</b><span>コイン</span></div>
     <div class="stat debt"><b id="sDebt">0</b><span>借金</span></div>
-    <div class="stat"><b id="sHead">0</b><span>人財</span></div>
+    <button class="stat org" id="sOrg"><b id="sHead">0</b><span>いまの組織 ›</span></button>
   </div>
   <div class="steps" id="steps"></div>
 </div></div>
 <header class="slim" id="hdSlim"><div class="hd">
   <span id="mPeriod" class="mper"></span><span id="hdrStep" class="hstep"></span>
-  <span class="hstats"><span class="hs pw">力<b id="mPower">0</b></span><span class="hs"><i class="cn"></i><b id="mCoins">0</b></span><span class="hs debt">借<b id="mDebt">0</b></span><span class="hs">人<b id="mHead">0</b></span></span>
+  <span class="hstats"><span class="hs pw">力<b id="mPower">0</b></span><span class="hs"><i class="cn"></i><b id="mCoins">0</b></span><span class="hs debt">借<b id="mDebt">0</b></span><span class="hs org" id="mOrg" role="button">組織<b id="mHead">0</b></span></span>
 </div></header>
 <main id="main"></main>
 <footer><div class="in">
@@ -235,9 +240,9 @@ function gain(n, why){ S.coins+=n; addLog(why, n, 0); }
 function pay(n, why){ // 足りなければ1コインずつ借金（上限10）
   S.coins-=n; addLog(why, -n, 0);
   let k=0;
-  while(S.coins<0){ if(S.debt>=DEBT_CAP){ S.bankrupt=true; break; } S.debt++; S.coins++; k++; }
+  while(S.coins<0 && S.debt<DEBT_CAP){ S.debt++; S.coins++; k++; }
   if(k) addLog('足りない分を借金', k, k);
-  if(S.bankrupt && S.coins<0) addLog('借金の上限を超えた（破産）', 0, 0);
+  if(S.coins<0){ addLog('借金が上限（10）。コインがマイナスのまま', 0, 0); setTimeout(()=>toast('借金が上限の10コインに達しました。コインがマイナスのままゲーム終了をむかえると破産です'),300); }
 }
 function borrow(){ if(S.debt>=DEBT_CAP) return toast('借金は10コインまでです'); snap(); S.debt++; S.coins++; addLog('借金する', 1, 1); render(); if($('#modal').classList.contains('on')) menu(); }
 function repay(){ if(S.debt<=0) return toast('借金はありません'); if(S.coins<=0) return toast('返すコインがありません'); snap(); S.debt--; S.coins--; addLog('借金を返す', -1, -1); render(); if($('#modal').classList.contains('on')) menu(); }
@@ -290,12 +295,12 @@ function render(){
   $('#btnView').style.display = S.phase==='setup' ? 'none' : '';
   $('#btnView').textContent = VIEW==='mat' ? '進行' : 'プレイシート';
   $('#steps').innerHTML = S.phase==='play' ? STEPS.map((s,i)=>`<span class="${i===S.step?'on':i<S.step?'done':''}"><i>${s[0]}</i>${s.slice(1)}</span>`).join('')
-    : S.phase==='event' ? `<span class="on">イベントカードを2枚引く</span>` : '';
+    : S.phase==='event' ? `<span class="on wide">イベントカードを2枚引く</span>` : '';
   const m=$('#main');
   if(S.phase!=='setup' && VIEW==='mat') m.innerHTML=viewMat();
   else if(S.phase==='setup') m.innerHTML=viewSetup();
-  else if(S.phase==='play') m.innerHTML=viewEvBanner()+[viewIncome,viewSols,viewTurnover,viewHire,viewSalary][S.step]()+viewOrg();
-  else if(S.phase==='event') m.innerHTML=viewEventPick()+viewOrg();
+  else if(S.phase==='play') m.innerHTML=viewEvBanner()+[viewIncome,viewSols,viewTurnover,viewHire,viewSalary][S.step]();
+  else if(S.phase==='event') m.innerHTML=viewEventPick();
   else m.innerHTML=viewEnd();
   const nb=$('#btnNext');
   nb.textContent = S.phase==='setup'?'この2人でスタート': S.phase==='end'?'はじめから': S.phase==='event'?'次の期へ': (S.step===4? (S.t===5?'ゲーム終了':'期を終える') : '次へ');
@@ -366,7 +371,7 @@ function promoSection(tag){ const pm=promoSet();
   <div class="meta">いまの昇進：${pm?icons(pm):'なし'}</div>
   ${presRow()}
   <div class="list">${S.members.filter(m=>m.role!=='exec').map(m=>{const p=P(m.id), st=promoteState(m), ok=st.ok, cost=st.cost, room=st.room;
-    return `<div class="item"><div class="main"><div class="ttl">${roleTag(m.role)} <span class="nm">${p.name}</span></div><div class="meta">${icons(p.vals,18)} ${!ok?'昇進アイコンが足りない':!room?(m.role==='emp'&&!S.presExec?'先に社長を経営幹部の層へ':'上司の枠が足りない'):''}</div></div><button class="btn sm" ${ok&&room?'':'disabled'} data-promo="${m.id}">${m.role==='emp'?'管理職に':'経営幹部に'}（${cost}）</button></div>`}).join('')||'<p class="hint">昇進できる人はいません。</p>'}</div></section>`; }
+    return `<div class="item"><div class="main"><div class="ttl">${roleTag(m.role)} <span class="nm">${p.name}</span></div><div class="meta">${icons(p.vals,18)} ${!ok?'昇進アイコンが足りない':!room?(m.role==='emp'&&!S.presExec?'先に社長を経営幹部の層へ':'上司の枠が不足'):''}</div></div><button class="btn sm" ${ok&&room?'':'disabled'} data-promo="${m.id}">${m.role==='emp'?'管理職に':'経営幹部に'}（${cost}）</button></div>`}).join('')||'<p class="hint">昇進できる人はいません。</p>'}</div></section>`; }
 let hireQ='';
 function hireCost(){ if(evOn('rehire') && S.members.length<=4 && !S.freeUsed) return 0; if(evOn('hiring') && !has(setOf('r'),'U')) return 2; return 1; }
 function viewHire(){
@@ -401,12 +406,12 @@ function viewOrg(){
 
 function viewEventPick(){
   return `<section><h2>イベントカード</h2><p class="hint">山札から2枚引いて、そのカードを選んでください。効果は次の期（第${S.t+1}期）に自動で反映します。</p>
-  ${EVS.map(e=>{const on=S.pendingEv.includes(e.key);const used=Object.values(S.events).flat().includes(e.key);return `<div class="ev pick ${on?'sel':''} ${used?'dim':''}" data-ev="${e.key}"><div class="ttl">${on?'✔ ':''}${e.title}${used?'（使用済み）':''}</div><div class="eff">${e.effect}</div></div>`}).join('')}</section>`;
+  ${EVS.filter(e=>!Object.values(S.events).flat().includes(e.key)).map(e=>{const on=S.pendingEv.includes(e.key);const used=false;return `<div class="ev pick ${on?'sel':''} ${used?'dim':''}" data-ev="${e.key}"><div class="ttl">${on?'✔ ':''}${e.title}${used?'（使用済み）':''}</div><div class="eff">${e.effect}</div></div>`}).join('')}</section>`;
 }
 
 function viewEnd(){
-  const ok=!S.bankrupt && S.debt===0;
-  return `<section><h2>結果</h2><div class="big">${ok?teamPower():'破産'}</div><p class="hint" style="text-align:center">${ok?'チームの仕事力が得点です。':'借金が残った、または上限を超えたため破産です。'}</p>
+  const ok=S.debt===0 && S.coins>=0;
+  return `<section><h2>結果</h2><div class="big">${ok?teamPower():'破産'}</div><p class="hint" style="text-align:center">${ok?'チームの仕事力が得点です。':(S.coins<0?'借金が上限を超え、コインがマイナスのため破産です。':'第5期のあとに借金が残ったため破産です。')}</p>
   <table class="tbl"><tr><td>人財</td><td>${S.members.length}人</td></tr><tr><td>価値観の種類</td><td>${nVals()}種類</td></tr><tr><td>実施したソリューション</td><td>${S.sols.length}枚</td></tr><tr><td>残りのコイン</td><td>${S.coins}</td></tr></table></section>`+viewOrg();
 }
 
@@ -416,7 +421,7 @@ function bindAll(){
     if(i>=0) S.members.splice(i,1); else if(S.members.length<2) S.members.push({id,role:'emp'}); render();});
   document.querySelectorAll('[data-sf]').forEach(el=>el.onclick=()=>{solFilter=el.dataset.sf;render();});
   document.querySelectorAll('[data-sol]').forEach(el=>el.onclick=()=>{const id=+el.dataset.sol,s=SL(id);
-    if(S.bought.includes(id)){ snap(); S.bought=S.bought.filter(x=>x!==id); S.sols=S.sols.filter(x=>x!==id); S.coins+=s.cost; addLog(`取り消し：${s.name}`, s.cost); render(); return; }
+    if(S.bought.includes(id)){ snap(); S.bought=S.bought.filter(x=>x!==id); S.sols=S.sols.filter(x=>x!==id); S.coins+=s.cost; addLog(`取り消し：${s.name}`, s.cost); const k=Math.min(S.debt, s.cost, Math.max(S.coins,0)); if(k && S.log.some(l=>l.txt===`実施：${s.name}`&&l.t===S.t) ){ const back=S.log.findIndex(l=>l.txt===`実施：${s.name}`&&l.t===S.t); const nx=S.log[back-1]; if(nx&&nx.txt==='足りない分を借金'){ const r=Math.min(k,nx.dd); S.coins-=r; S.debt-=r; addLog('取り消した分の借金を返す',-r,-r);} } render(); return; }
     if(S.sols.includes(id)) return toast('前の期に実施したソリューションです');
     confirmBox(`${s.name} を実施しますか？（${s.cost}コイン）`,()=>{ snap(); S.sols.push(id); S.bought.push(id); pay(s.cost,`実施：${s.name}`); render(); });});
   document.querySelectorAll('[data-act]').forEach(el=>el.onclick=()=>act(el.dataset.act));
@@ -508,7 +513,7 @@ function next(){
   if(S.step===0){ if(!S.incomeDone){ H.pop(); return toast('先に収入を受け取ってください'); } }
   if(S.step===2){ if(!S.turnover){ H.pop(); return toast('先に離職の判定をしてください'); } if(S.turnover.hits.some(h=>!h.done && S.members.some(m=>h.vals.some(v=>has(P(m.id).vals,v))))){ H.pop(); return toast('やめる人を選んでください'); } }
   if(S.step===4){ if(!S.salaryDone){ H.pop(); return toast('先に給料を払ってください'); }
-    if(S.t===5){ return confirmBox('ゲームを終了しますか？',()=>{ if(S.debt>0 && S.coins>=S.debt){ const k=S.debt; S.coins-=k; S.debt=0; addLog('最後に借金を返済',-k,-k); } if(S.debt>0) S.bankrupt=true; S.phase='end'; render(); }); }
+    if(S.t===5){ return confirmBox('ゲームを終了しますか？',()=>{ if(S.debt>0 && S.coins>=S.debt){ const k=S.debt; S.coins-=k; S.debt=0; addLog('最後に借金を返済',-k,-k); } S.bankrupt=(S.debt>0||S.coins<0); S.phase='end'; render(); }); }
     S.phase='event'; S.incomeDone=false; S.salaryDone=false; S.turnover=null; S.bought=[]; S.freeUsed=false; return render(); }
   S.step++; render();
 }
@@ -549,9 +554,8 @@ function menu(){
     <li><b>借金</b>1コイン単位・上限10・利息なし。第5期のあとに残ると破産</li>
     <li><b>イベント</b>1〜4期の終わりに2枚引く</li></ul></div>
 `}[menuTab];
-  openSheet(`<div class="sh-top"><h2>メニュー</h2><button class="x" onclick="closeSheet()">×</button></div>
-  <div class="mtabs">${tabs.map(([k,l])=>`<button class="mtab ${menuTab===k?'on':''}" data-mt="${k}">${l}</button>`).join('')}</div>
-  <div class="mreset"><button class="linkbtn" id="mReset">ゲームをはじめからやり直す</button></div>
+  openSheet(`<div class="sh-top mtop"><div class="r1"><h2>メニュー</h2><button class="linkbtn mrs" id="mReset">最初からやり直す</button><button class="x" onclick="closeSheet()">×</button></div>
+  <div class="mtabs">${tabs.map(([k,l])=>`<button class="mtab ${menuTab===k?'on':''}" data-mt="${k}">${l}</button>`).join('')}</div></div>
   <div class="mbody">${body}</div>`);
   document.querySelectorAll('[data-mt]').forEach(el=>el.onclick=()=>{menuTab=el.dataset.mt;menu();});
   document.querySelectorAll('[data-lf]').forEach(el=>el.onclick=()=>{logFilter=+el.dataset.lf;menu();});
@@ -567,6 +571,8 @@ function menu(){
   if($('#mRepay')) $('#mRepay').onclick=repay;
   if($('#mReset')) $('#mReset').onclick=()=>confirmBox('はじめからやり直しますか？（記録は消えます）',()=>{S=fresh();H=[];render();});
 }
+function orgSheet(){ openSheet(`<div class="sh-top"><h2>いまの組織</h2><button class="x" onclick="closeSheet()">×</button></div>`+viewOrg().replace('<section><h2>いまの組織</h2>','<section class="plain">')); document.querySelectorAll('#sheet [data-pres]').forEach(el=>el.onclick=()=>{ if(setPres(el.dataset.pres==='1')) orgSheet(); }); }
+$('#sOrg').onclick=orgSheet; $('#mOrg').onclick=orgSheet;
 $('#btnNext').onclick=next; $('#btnMenu').onclick=menu; $('#btnBack').onclick=back;
 $('#btnView').onclick=()=>{VIEW=VIEW==='mat'?'flow':'mat';render();window.scrollTo(0,0);};
 $('#logo').innerHTML='LKGUF'.split('').map(v=>`<img src="${ICON[v]}" alt="${VN[v]}">`).join('');
