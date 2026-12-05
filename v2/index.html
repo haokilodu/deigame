@@ -195,6 +195,7 @@ section.plain{border:none;box-shadow:none;padding:0;margin:0;background:none}
 @keyframes fxFall{to{transform:translate(var(--dx),105vh) rotate(var(--rot));opacity:.9}}
 @media (prefers-reduced-motion:reduce){.fx-float,.fx-burst,.fx-conf,.fx-pulse{animation-duration:.01s!important}}
 #btnBack.off{opacity:.45}
+.backflow{display:inline-flex;align-items:center;gap:4px;margin:10px 0 0;padding:8px 14px;border:2px solid #D9CBB4;border-radius:999px;background:#fff;font-family:inherit;font-weight:900;font-size:.85rem;color:var(--ink);box-shadow:0 2px 0 #D9CBB4;cursor:pointer}
 </style>
 </head>
 <body>
@@ -330,7 +331,7 @@ function render(){
   $('#hdrStep').textContent = S.phase==='play' ? STEPS[S.step] : S.phase==='event' ? 'イベントを引く' : '';
   $('#steps').style.display = (S.phase==='play'||S.phase==='event')?'flex':'none';
   $('#btnView').style.display = S.phase==='setup' ? 'none' : '';
-  $('#btnView').textContent = VIEW==='mat' ? '進行' : 'プレイシート';
+  $('#btnView').textContent = VIEW==='mat' ? '進行へ' : 'プレイシート';
   $('#steps').innerHTML = S.phase==='play' ? STEPS.map((s,i)=>`<span class="${i===S.step?'on':i<S.step?'done':''}"><i>${i<S.step?'✓':i+1}</i>${s.slice(1)}</span>`).join('')
     : S.phase==='event' ? `<span class="on wide"><i>!</i>イベントカードを2枚引く</span>` : '';
   const m=$('#main');
@@ -478,7 +479,8 @@ function fxStats(){ const now=statNow(); if(!LAST||!FX_ON||S.phase==='setup'){ L
 function fxBurst(em, t, sub, bad){ if(!FX_ON) return; document.querySelectorAll('.fx-burst').forEach(e=>e.remove());
   const d=document.createElement('div'); d.className='fx-burst'+(bad?' bad':''); d.innerHTML=`<div class="bx"><div class="em">${em}</div><div class="t">${t}</div>${sub?`<div class="s">${sub}</div>`:''}</div>`;
   document.body.appendChild(d); setTimeout(()=>d.remove(),1800); if(!bad) fxConfetti(bad?0:26); }
-function fxConfetti(n){ const cols=['#F29A2E','#E2556A','#5B8BC6','#4CAF7A','#F6D33C','#8AC6EC'];
+function fxConfetti(n){ return; // 紙吹雪は使わない
+ const cols=['#F29A2E','#E2556A','#5B8BC6','#4CAF7A','#F6D33C','#8AC6EC'];
   for(let i=0;i<n;i++){ const c=document.createElement('div'); c.className='fx-conf'; c.style.left=(Math.random()*100)+'vw'; c.style.background=cols[i%cols.length];
     c.style.setProperty('--dx',(Math.random()*120-60)+'px'); c.style.setProperty('--rot',(Math.random()*720-360)+'deg'); c.style.animationDuration=(1.4+Math.random()*1.2)+'s'; c.style.animationDelay=(Math.random()*.25)+'s';
     document.body.appendChild(c); setTimeout(()=>c.remove(),3000); } }
@@ -501,6 +503,7 @@ function bindAll(){
   document.querySelectorAll('[data-hire]').forEach(el=>el.onclick=()=>tryHire(+el.dataset.hire));
   document.querySelectorAll('[data-promo]').forEach(el=>el.onclick=()=>promote(+el.dataset.promo));
   document.querySelectorAll('main [data-pres]').forEach(el=>el.onclick=()=>setPres(el.dataset.pres==='1'));
+  document.querySelectorAll('[data-flow]').forEach(el=>el.onclick=()=>{VIEW='flow';render();window.scrollTo(0,0);});
   document.querySelectorAll('[data-view]').forEach(el=>el.onclick=()=>{VIEW=el.dataset.view;render();window.scrollTo(0,0);});
   document.querySelectorAll('[data-card]').forEach(el=>el.onclick=()=>cardSheet(+el.dataset.card));
   document.querySelectorAll('[data-solcard]').forEach(el=>el.onclick=()=>{const x=SL(+el.dataset.solcard);openSheet(`<div class="sh-top"><h2>${x.name}</h2><button class="x" onclick="closeSheet()">×</button></div><p>${icons(x.vals,30)}　<span class="coin">${x.cost}</span></p><p>${fxTags(x.fx)}${x.boost?`<span class="fx">仕事力+${x.boost}</span>`:''}</p><p class="meta">${x.desc}</p>`);});
@@ -553,7 +556,7 @@ function viewMat(){
   const mat=tiers.map(([r,lab,col],i)=>{const ms=S.members.filter(m=>m.role===r);
     return `${i?`<div class="mstep">${'<span class="cn"></span>'.repeat(i===1?2:1)}${i===1?2:1}コインで昇進</div>`:''}<div class="tier t${i}" style="background:${col}"><span class="tl" style="color:${col}">${lab}</span><div class="cards">${((r==='exec'&&S.presExec)||(r==='mgr'&&!S.presExec)?pres:'')+ms.map(miniCard).join('')||'<span class="empty">まだいません</span>'}</div></div>`}).join('');
   const sols=S.sols.map(id=>{const x=SL(id);return `<div class="sc" data-solcard="${id}"><div class="sc-n">${x.name}</div><div>${icons(x.vals,16)}</div><div>${fxTags(x.fx)}${x.boost?`<span class="fx">+${x.boost}</span>`:''}</div></div>`}).join('');
-  return `<section class="matwrap"><h2>プレイシート</h2><p class="hint">手元のプレイシートと同じ並びです。カードをタップすると、くわしい情報と昇進ボタンが出ます。</p>
+  return `<button class="backflow" data-flow="1">‹ 進行の画面に戻る</button><section class="matwrap"><h2>プレイシート</h2><p class="hint">手元のプレイシートと同じ並びです。カードをタップすると、くわしい情報と昇進ボタンが出ます。</p>
   ${presRow()}
   ${orgOK(count('exec'),count('mgr'),count('emp'),S.presExec)?'':`<p class="hint" style="background:#fde8e8;color:#b42318;border-color:#f5b5b5">⚠ ${orgMsg()}（上司1人につき、すぐ下の層の部下は3人まで）</p>`}
   <div class="mat">${mat}</div></section>
@@ -646,6 +649,7 @@ $('#sOrg').onclick=orgSheet; $('#evChip').onclick=evSheet; $('#mEv').onclick=evS
 try{ history.pushState({deigame:1},''); }catch(e){}
 window.addEventListener('popstate',()=>{
   if($('#modal').classList.contains('on')){ closeSheet(); }
+  else if(VIEW==='mat'){ VIEW='flow'; render(); window.scrollTo(0,0); }
   else if(H.length){ back(); }
   else { return; }  // 戻せるものがなければ、ふつうにページを戻る
   try{ history.pushState({deigame:1},''); }catch(e){}
