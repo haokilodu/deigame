@@ -129,23 +129,28 @@ ul.rules li b{flex:0 0 74px;font-size:.78rem;background:#F1ECE3;border-radius:8p
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
 .sc{border:2px solid var(--line);border-radius:10px;padding:6px;background:#fff;cursor:pointer;font-size:.72rem}
 .sc-n{font-weight:900;font-size:.74rem;line-height:1.2;margin-bottom:2px}
+header.slim{position:sticky;top:0;z-index:20;padding:7px 10px}
+header.slim .hd{gap:6px}
+#hdrPeriod{font-size:.8rem;padding:2px 9px}
+.hstep{font-weight:900;font-size:.8rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hstats{display:flex;gap:4px}
+.hs{display:inline-flex;align-items:center;gap:2px;background:#FCF8F1;border:1px solid var(--line);border-radius:999px;padding:1px 7px;font-size:.66rem;font-weight:800;color:var(--sub)}
+.hs b{font-size:.92rem;color:var(--ink)}.hs.pw{background:var(--grad);color:#fff;border:none}.hs.pw b{color:#fff}.hs.debt b{color:var(--bad)}
+.hs .cn{width:10px;height:10px;border-radius:50%;background:#F6D33C;border:1.5px solid #E0B520;display:inline-block}
+footer .btn.sub{flex:.5;padding:12px 4px;font-size:.85rem}
+main section:first-child{margin-top:10px}
 </style>
 </head>
 <body>
-<header><div class="hd"><span class="logo" id="logo"></span><h1>DE&I経営ゲーム<small>サポートアプリ v2（12/5ルール）</small></h1><span id="hdrPeriod"></span></div></header>
-<div class="wrap board-sticky"><div class="board">
-  <div class="stats">
-    <div class="stat pw"><b id="sPower">0</b><span>チームの仕事力</span></div>
-    <div class="stat"><b id="sCoins">0</b><span>コイン</span></div>
-    <div class="stat debt"><b id="sDebt">0</b><span>借金</span></div>
-    <div class="stat"><b id="sHead">0</b><span>人財</span></div>
-  </div>
-  <div class="steps" id="steps"></div>
-  <div class="vt" id="viewTabs"><button data-view="flow">進行</button><button data-view="mat">プレイマット</button></div>
-</div></div>
+<header class="slim"><div class="hd">
+  <span id="hdrPeriod"></span><span id="hdrStep" class="hstep"></span>
+  <span class="hstats"><span class="hs pw" title="チームの仕事力">力<b id="sPower">0</b></span><span class="hs" title="コイン"><i class="cn"></i><b id="sCoins">0</b></span><span class="hs debt" title="借金">借<b id="sDebt">0</b></span><span class="hs" title="人財">人<b id="sHead">0</b></span></span>
+</div></header>
+<div id="steps" style="display:none"></div>
 <main id="main"></main>
 <footer><div class="in">
   <button class="btn sub" id="btnBack">戻る</button>
+  <button class="btn sub" id="btnView">マット</button>
   <button class="btn sub" id="btnMenu">メニュー</button>
   <button class="btn" id="btnNext">次へ</button>
 </div></footer>
@@ -250,12 +255,12 @@ function render(){
   save();
   $('#sCoins').textContent=S.coins; $('#sDebt').textContent=S.debt; $('#sPower').textContent=teamPower(); $('#sHead').textContent=S.members.length;
   $('#hdrPeriod').textContent = S.phase==='play' ? `第${S.t}期` : S.phase==='event' ? `第${S.t}期おわり` : S.phase==='end' ? '結果' : 'はじめる';
-  $('#steps').style.display = (S.phase==='play'||S.phase==='event')?'flex':'none';
+  $('#hdrStep').textContent = S.phase==='play' ? STEPS[S.step] : S.phase==='event' ? 'イベントを引く' : '';
+  $('#btnView').style.display = S.phase==='setup' ? 'none' : '';
+  $('#btnView').textContent = VIEW==='mat' ? '進行' : 'マット';
   $('#steps').innerHTML = S.phase==='play' ? STEPS.map((s,i)=>`<span class="${i===S.step?'on':i<S.step?'done':''}">${s}</span>`).join('')
     : S.phase==='event' ? `<span class="on">イベントカードを2枚引く</span>` : '';
   const m=$('#main');
-  $('#viewTabs').style.display=(S.phase==='setup')?'none':'flex';
-  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===VIEW));
   if(S.phase!=='setup' && VIEW==='mat') m.innerHTML=viewMat();
   else if(S.phase==='setup') m.innerHTML=viewSetup();
   else if(S.phase==='play') m.innerHTML=viewEvBanner()+[viewIncome,viewSols,viewTurnover,viewHire,viewSalary][S.step]()+viewOrg();
@@ -333,7 +338,7 @@ function viewHire(){
   ${!q?`<p class="hint">名前を入れると、ほかの人も探せます。</p>`:''}</div></section>
   <section><h2>昇進</h2><p class="hint">昇進は、どの手順でも「プレイマット」画面からいつでもできます。昇進アイコンが人財の価値観すべてにそろっていれば、昇進できます。社員→管理職は1コイン、管理職→経営幹部は2コイン。</p>
   <div class="meta">いまの昇進：${pm?icons(pm):'なし'}</div>
-  <div class="row" style="margin:6px 0"><label><input type="checkbox" id="presExec" ${S.presExec?'checked':''}> 社長を経営幹部の位置に置く（無料）</label></div>
+  <div class="row" style="margin:6px 0"><label><input type="checkbox" id="presExec" ${S.presExec?'checked':''}> 社長を経営幹部の層に上げる（無料）</label></div>
   <div class="list">${S.members.filter(m=>m.role!=='exec').map(m=>{const p=P(m.id), st=promoteState(m), ok=st.ok, cost=st.cost, room=st.room;
     return `<div class="item"><div class="main"><div class="ttl">${roleTag(m.role)} ${p.name}</div><div class="meta">${icons(p.vals,18)} ${ok?'':'昇進アイコンが足りない'}</div></div><button class="btn sm" ${ok&&room?'':'disabled'} data-promo="${m.id}">${m.role==='emp'?'管理職に':'経営幹部に'}（${cost}）</button></div>`}).join('')||'<p class="hint">昇進できる人はいません。</p>'}</div></section>`;
 }
@@ -351,7 +356,7 @@ function viewSalary(){
 function viewOrg(){
   const rows=[...S.members].sort((a,b)=>({exec:0,mgr:1,emp:2})[a.role]-({exec:0,mgr:1,emp:2})[b.role]);
   return `<section><h2>いまの組織</h2>
-  <div class="item"><div class="main"><div class="ttl">${roleTag('pres')} 社長 ${S.presExec?'（経営幹部の位置）':''}</div><div class="meta">仕事力2・やめない</div></div><div class="pow">2</div></div>
+  <div class="item"><div class="main"><div class="ttl">${roleTag('pres')} 社長 ${S.presExec?'（経営幹部の層）':'（管理職の層）'}</div><div class="meta">仕事力2・やめない</div></div><div class="pow">2</div></div>
   <div class="list" style="margin-top:8px">${rows.map(m=>{const p=P(m.id),b=boostOf(m);return `<div class="item"><div class="main"><div class="ttl">${roleTag(m.role)} ${p.name}</div><div class="meta">${icons(p.vals,18)} もとの仕事力${p.power}${b?` ＋強化${b}`:''}</div></div><div class="pow">${p.power+b}</div></div>`}).join('')}</div>
   <div class="meta" style="margin-top:8px">採用：${icons(setOf('r')||'',18)||'なし'}　離職防止：${icons(setOf('s')||'',18)||'なし'}　昇進：${icons(setOf('p')||'',18)||'なし'}</div></section>`;
 }
@@ -386,8 +391,8 @@ function bindAll(){
   document.querySelectorAll('[data-view]').forEach(el=>el.onclick=()=>{VIEW=el.dataset.view;render();window.scrollTo(0,0);});
   document.querySelectorAll('[data-card]').forEach(el=>el.onclick=()=>cardSheet(+el.dataset.card));
   document.querySelectorAll('[data-solcard]').forEach(el=>el.onclick=()=>{const x=SL(+el.dataset.solcard);openSheet(`<div class="sh-top"><h2>${x.name}</h2><button class="x" onclick="closeSheet()">×</button></div><p>${icons(x.vals,30)}　<span class="coin">${x.cost}</span></p><p>${fxTags(x.fx)}${x.boost?`<span class="fx">仕事力+${x.boost}</span>`:''}</p><p class="meta">${x.desc}</p>`);});
-  const pe2=$('#presExec2'); if(pe2) pe2.onchange=e=>{ const v=e.target.checked; if(!v && !orgOK(count('exec'),count('mgr'),count('emp'),false)){ e.target.checked=true; return toast('いまの組織では、社長を経営幹部の位置から外せません'); } snap(); S.presExec=v; render(); };
-  const pe=$('#presExec'); if(pe) pe.onchange=e=>{ const v=e.target.checked; if(!v && !orgOK(count('exec'),count('mgr'),count('emp'),false)){ e.target.checked=true; return toast('いまの組織では、社長を経営幹部の位置から外せません'); } snap(); S.presExec=v; render(); };
+  const pe2=$('#presExec2'); if(pe2) pe2.onchange=e=>{ const v=e.target.checked; if(!v && !orgOK(count('exec'),count('mgr'),count('emp'),false)){ e.target.checked=true; return toast('いまの組織では、社長を管理職の層に戻せません'); } snap(); S.presExec=v; render(); };
+  const pe=$('#presExec'); if(pe) pe.onchange=e=>{ const v=e.target.checked; if(!v && !orgOK(count('exec'),count('mgr'),count('emp'),false)){ e.target.checked=true; return toast('いまの組織では、社長を管理職の層に戻せません'); } snap(); S.presExec=v; render(); };
   document.querySelectorAll('[data-ev]').forEach(el=>el.onclick=()=>{snap();const k=el.dataset.ev;const i=S.pendingEv.indexOf(k);
     if(i>=0) S.pendingEv.splice(i,1); else if(S.pendingEv.length<2) S.pendingEv.push(k); render();});
 }
@@ -416,7 +421,7 @@ function promote(id){
   const m=S.members.find(x=>x.id===id); if(!m || m.role==='exec') return;
   const st=promoteState(m);
   if(!st.ok) return toast('昇進アイコンが、この人の価値観すべてにそろっていません');
-  if(!st.room) return toast('組織の枠が足りません（上司1人につき部下3人まで）。経営幹部がいない場合は、社長を経営幹部の位置に置いてください');
+  if(!st.room) return toast('組織の枠が足りません（上司1人につき部下3人まで）。経営幹部がいない場合は、社長を経営幹部の層に上げてください');
   confirmBox(`${P(m.id).name}さんを${st.to}にしますか？（${st.cost}コイン）`,()=>{snap();pay(st.cost,`昇進：${P(m.id).name}`); m.role=m.role==='emp'?'mgr':'exec'; render();});
 }
 function cardSheet(id){
@@ -433,11 +438,10 @@ function viewMat(){
   const tiers=[['exec','経営幹部','#E0605E'],['mgr','管理職','#3D5A80'],['emp','社員','#E0A82E']];
   const pres=`<div class="pc pres"><div class="pc-top"><span class="pc-name">社長</span></div><div class="pc-pow">2</div><div class="pc-dots">やめない</div></div>`;
   const mat=tiers.map(([r,lab,col],i)=>{const ms=S.members.filter(m=>m.role===r);
-    return `${i?`<div class="mstep">${'<span class="cn"></span>'.repeat(i===1?2:1)}${i===1?2:1}コインで昇進</div>`:''}<div class="tier t${i}" style="background:${col}"><span class="tl" style="color:${col}">${lab}</span><div class="cards">${(r==='exec'&&S.presExec?pres:'')+ms.map(miniCard).join('')||'<span class="empty">まだいません</span>'}</div></div>`}).join('');
+    return `${i?`<div class="mstep">${'<span class="cn"></span>'.repeat(i===1?2:1)}${i===1?2:1}コインで昇進</div>`:''}<div class="tier t${i}" style="background:${col}"><span class="tl" style="color:${col}">${lab}</span><div class="cards">${((r==='exec'&&S.presExec)||(r==='mgr'&&!S.presExec)?pres:'')+ms.map(miniCard).join('')||'<span class="empty">まだいません</span>'}</div></div>`}).join('');
   const sols=S.sols.map(id=>{const x=SL(id);return `<div class="sc" data-solcard="${id}"><div class="sc-n">${x.name}</div><div>${icons(x.vals,16)}</div><div>${fxTags(x.fx)}${x.boost?`<span class="fx">+${x.boost}</span>`:''}</div></div>`}).join('');
   return `<section class="matwrap"><h2>プレイマット</h2><p class="hint">手元のプレイシートと同じ並びです。カードをタップすると、くわしい情報と昇進ボタンが出ます。</p>
-  ${S.presExec?'':`<div class="presout">${pres}<span class="meta">社長（経営幹部の位置に置くと、管理職を部下にできます）</span></div>`}
-  <label class="meta"><input type="checkbox" id="presExec2" ${S.presExec?'checked':''}> 社長を経営幹部の位置に置く（無料）</label>
+  <label class="meta"><input type="checkbox" id="presExec2" ${S.presExec?'checked':''}> 社長を経営幹部の層に上げる（無料・管理職を部下にできる）</label>
   <div class="mat">${mat}</div></section>
   <section><h2>実施中のソリューション（${S.sols.length}枚）</h2><div class="sgrid">${sols||'<span class="meta">まだありません</span>'}</div>
   <div class="meta" style="margin-top:8px">採用：${icons(setOf('r'),18)||'なし'}　離職防止：${icons(setOf('s'),18)||'なし'}　昇進：${icons(setOf('p'),18)||'なし'}</div></section>`;
@@ -515,7 +519,8 @@ function menu(){
   $('#mReset').onclick=()=>confirmBox('はじめからやり直しますか？（記録は消えます）',()=>{S=fresh();H=[];render();});
 }
 $('#btnNext').onclick=next; $('#btnMenu').onclick=menu; $('#btnBack').onclick=back;
-$('#logo').innerHTML='LKGUF'.split('').map(v=>`<img src="${ICON[v]}" alt="${VN[v]}">`).join('');
+$('#btnView').onclick=()=>{VIEW=VIEW==='mat'?'flow':'mat';render();window.scrollTo(0,0);};
+
 if(S.phase==='play') applyStartEvents();
 render();
 </script>
