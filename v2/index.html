@@ -85,6 +85,26 @@ footer .btn{flex:1}footer .btn.sub{flex:.55}
 .sheet{background:#fff;width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px}
 .log{font-size:.75rem;max-height:240px;overflow:auto}.log div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0}
 .plus{color:var(--good);font-weight:800}.minus{color:var(--bad);font-weight:800}
+.sh-top{position:sticky;top:-18px;background:#fff;margin:-18px -18px 10px;padding:16px 18px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);z-index:2}
+.sh-top h2{margin:0;font-size:1.15rem;font-weight:900}
+.x{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:1.3rem;font-weight:900;cursor:pointer}
+.mcard{border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;background:#FFFCF7}
+.mh{font-weight:900;font-size:.95rem;margin-bottom:8px}
+.money{display:flex;gap:8px}.money div{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;text-align:center;padding:6px}
+.money span{display:block;font-size:.7rem;color:var(--sub);font-weight:700}.money b{font-size:1.6rem;font-weight:900}.money .dbt b{color:var(--bad)}
+.mbtns{display:flex;gap:6px;margin-top:10px}.mbtns .btn{flex:1;padding:9px 4px;font-size:.9rem;line-height:1.25}.mbtns small{display:block;font-size:.6rem;font-weight:700;color:var(--sub)}
+.lg-h{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:#fff;border-radius:10px;padding:5px 10px;margin:10px 0 4px;font-size:.82rem}
+.lg-h .plus{color:#8fe3ad}.lg-h .minus{color:#ffb3c0}
+table.lg{width:100%;border-collapse:collapse;font-size:.78rem}
+table.lg th{text-align:left;color:var(--sub);font-weight:700;font-size:.66rem;padding:2px 4px;border-bottom:1px solid var(--line)}
+table.lg td{padding:6px 4px;border-bottom:1px dashed var(--line);vertical-align:top}
+table.lg td:nth-child(2),table.lg td:nth-child(3),table.lg th:nth-child(2),table.lg th:nth-child(3){text-align:right;white-space:nowrap;width:46px}
+table.lg td.bal,table.lg th:nth-child(4){text-align:right;white-space:nowrap;width:96px}
+table.lg td.bal small{font-size:.6rem;color:var(--sub);margin-left:1px}
+tr.debtrow td:first-child{color:var(--bad)}
+ul.rules{margin:0;padding:0;list-style:none}ul.rules li{padding:6px 0;border-bottom:1px dashed var(--line);font-size:.85rem;display:flex;gap:8px}
+ul.rules li b{flex:0 0 74px;font-size:.78rem;background:#F1ECE3;border-radius:8px;text-align:center;padding:1px 4px;height:fit-content}
+.danger{text-align:center;margin:16px 0 4px}.linkbtn{background:none;border:none;color:var(--bad);font-weight:800;text-decoration:underline;font-size:.85rem;cursor:pointer}
 </style>
 </head>
 <body>
@@ -147,14 +167,17 @@ function canAdd(role){ const c={exec:count('exec'),mgr:count('mgr'),emp:count('e
 function canPromote(m){ const c={exec:count('exec'),mgr:count('mgr'),emp:count('emp')}; const to=m.role==='emp'?'mgr':'exec'; c[m.role]--; c[to]++; return orgOK(c.exec,c.mgr,c.emp,S.presExec); }
 
 // ---------- お金 ----------
-function addLog(txt, amt){ S.log.unshift({t:S.t, txt, amt}); }
-function gain(n, why){ S.coins+=n; addLog(why, n); }
+function addLog(txt, amt, dd){ S.log.unshift({t:S.t, txt, amt, dd:dd||0, c:S.coins, d:S.debt}); }
+function gain(n, why){ S.coins+=n; addLog(why, n, 0); }
 function pay(n, why){ // 足りなければ1コインずつ借金（上限10）
-  S.coins-=n; addLog(why, -n);
-  while(S.coins<0){ if(S.debt>=DEBT_CAP){ S.bankrupt=true; addLog('借金の上限を超えた（破産）',0); break; } S.debt++; S.coins++; addLog('不足分を借金（1コイン）',0); }
+  S.coins-=n; addLog(why, -n, 0);
+  let k=0;
+  while(S.coins<0){ if(S.debt>=DEBT_CAP){ S.bankrupt=true; break; } S.debt++; S.coins++; k++; }
+  if(k) addLog('足りない分を借金', k, k);
+  if(S.bankrupt && S.coins<0) addLog('借金の上限を超えた（破産）', 0, 0);
 }
-function borrow(){ if(S.debt>=DEBT_CAP) return toast('借金は10コインまでです'); snap(); S.debt++; S.coins++; addLog('借金する（1コイン）',1); render(); }
-function repay(){ if(S.debt<=0||S.coins<=0) return; snap(); S.debt--; S.coins--; addLog('借金を返す（1コイン）',-1); render(); }
+function borrow(){ if(S.debt>=DEBT_CAP) return toast('借金は10コインまでです'); snap(); S.debt++; S.coins++; addLog('借金する', 1, 1); render(); if($('#modal').classList.contains('on')) menu(); }
+function repay(){ if(S.debt<=0) return toast('借金はありません'); if(S.coins<=0) return toast('返すコインがありません'); snap(); S.debt--; S.coins--; addLog('借金を返す', -1, -1); render(); if($('#modal').classList.contains('on')) menu(); }
 
 // ---------- イベントのはじめの効果 ----------
 function applyStartEvents(){
@@ -378,7 +401,7 @@ function next(){
   if(S.step===0){ if(!S.incomeDone){ H.pop(); return toast('先に収入を受け取ってください'); } }
   if(S.step===2){ if(!S.turnover){ H.pop(); return toast('先に離職の判定をしてください'); } if(S.turnover.hits.some(h=>!h.done && S.members.some(m=>h.vals.some(v=>has(P(m.id).vals,v))))){ H.pop(); return toast('やめる人を選んでください'); } }
   if(S.step===4){ if(!S.salaryDone){ H.pop(); return toast('先に給料を払ってください'); }
-    if(S.t===5){ return confirmBox('ゲームを終了しますか？',()=>{ if(S.debt>0 && S.coins>=S.debt){ S.coins-=S.debt; addLog('最後に借金を返済',-S.debt); S.debt=0; } if(S.debt>0) S.bankrupt=true; S.phase='end'; render(); }); }
+    if(S.t===5){ return confirmBox('ゲームを終了しますか？',()=>{ if(S.debt>0 && S.coins>=S.debt){ const k=S.debt; S.coins-=k; S.debt=0; addLog('最後に借金を返済',-k,-k); } if(S.debt>0) S.bankrupt=true; S.phase='end'; render(); }); }
     S.phase='event'; S.incomeDone=false; S.salaryDone=false; S.turnover=null; S.bought=[]; S.freeUsed=false; return render(); }
   S.step++; render();
 }
@@ -389,17 +412,44 @@ function closeSheet(){ $('#modal').classList.remove('on'); }
 $('#modal').onclick=e=>{ if(e.target.id==='modal') closeSheet(); };
 function confirmBox(msg, ok){ openSheet(`<p style="font-size:16px;font-weight:700">${msg}</p><div class="row"><button class="btn" id="cOK">はい</button><button class="btn sub" onclick="closeSheet()">いいえ</button></div>`); $('#cOK').onclick=()=>{closeSheet();ok();}; }
 function toast(msg){ openSheet(`<p style="white-space:pre-line">${msg}</p><button class="btn" onclick="closeSheet()">OK</button>`); }
+let logFilter=0;
+function sign(n){ return n>0?`+${n}`:n<0?`${n}`:''; }
 function menu(){
-  openSheet(`<h2 style="margin-top:0">メニュー</h2>
-  <div class="row" style="margin-bottom:10px"><button class="btn sub sm" id="mAdj">コインを手入力で増減</button><button class="btn sub sm" id="mBorrow">1コイン借りる</button><button class="btn sub sm" id="mRepay">1コイン返す</button></div>
-  <h3 style="font-size:14px">お金の記録</h3><div class="log">${S.log.map(l=>`<div><span>第${l.t}期　${l.txt}</span><span class="${l.amt>0?'plus':l.amt<0?'minus':''}">${l.amt>0?'+':''}${l.amt||''}</span></div>`).join('')||'まだありません'}</div>
-  <h3 style="font-size:14px">ルールのおさらい</h3><p class="hint">離職：サイコロは1回だけ振る／収入：仕事力2につき1コイン／給料：1人1コイン（社長含む）／借金：1コイン単位・上限10・利息なし。第5期のあとに借金が残ると破産／部下は上司1人につき3人まで／昇進：社員→管理職1コイン、管理職→経営幹部2コイン／イベント：1〜4期の終わりに2枚引く</p>
-  <div class="row" style="margin-top:12px"><button class="btn red sm" id="mReset">はじめから</button><button class="btn sub sm" onclick="closeSheet()">とじる</button></div>`);
-  $('#mAdj').onclick=()=>{ openSheet(`<h2 style="margin-top:0">コインを手入力で増減</h2><input type="number" id="adjN" placeholder="例：2 または -3"><input type="search" id="adjW" placeholder="理由（任意）" style="margin-top:6px"><div class="row" style="margin-top:10px"><button class="btn" id="adjOK">反映</button><button class="btn sub" onclick="closeSheet()">やめる</button></div>`);
-    $('#adjOK').onclick=()=>{const n=parseInt($('#adjN').value,10); if(!n) return closeSheet(); snap(); const w=$('#adjW').value||'手入力'; if(n>0) gain(n,w); else pay(-n,w); closeSheet(); render();}; };
-  $('#mBorrow').onclick=()=>{closeSheet();borrow();};
-  $('#mRepay').onclick=()=>{closeSheet();repay();};
-  $('#mReset').onclick=()=>confirmBox('はじめからやり直しますか？（記録は消えます）',()=>{S=fresh();render();});
+  const periods=[...new Set(S.log.map(l=>l.t))].sort((a,b)=>b-a);
+  const show=logFilter?[logFilter]:periods;
+  const groups=show.map(t=>{const ls=S.log.filter(l=>l.t===t).slice().reverse();
+    const inc=ls.filter(l=>l.amt>0&&!l.dd).reduce((a,l)=>a+l.amt,0), out=ls.filter(l=>l.amt<0&&!l.dd).reduce((a,l)=>a-l.amt,0);
+    return `<div class="lg-h"><b>第${t}期</b><span>入 <span class="plus">+${inc}</span>　出 <span class="minus">−${out}</span></span></div>
+    <table class="lg"><tr><th>内容</th><th>コイン</th><th>借金</th><th>残り</th></tr>${ls.map(l=>`<tr class="${l.dd?'debtrow':''}"><td>${l.txt}</td>
+      <td class="${l.amt>0?'plus':l.amt<0?'minus':''}">${sign(l.amt)}</td><td class="${l.dd>0?'minus':l.dd<0?'plus':''}">${sign(l.dd)}</td>
+      <td class="bal">${l.c!=null?`${l.c}<small>コイン</small>${l.d?` / <span class="minus">${l.d}</span><small>借金</small>`:''}`:''}</td></tr>`).join('')}</table>`}).join('');
+  openSheet(`<div class="sh-top"><h2>メニュー</h2><button class="x" onclick="closeSheet()">×</button></div>
+  <div class="mcard"><div class="mh">お金</div>
+    <div class="money"><div><span>コイン</span><b>${S.coins}</b></div><div class="dbt"><span>借金（上限10）</span><b>${S.debt}</b></div></div>
+    <div class="mbtns"><button class="btn sub" id="mBorrow">借りる<small>コイン+1・借金+1</small></button><button class="btn sub" id="mRepay" ${S.debt&&S.coins?'':'disabled'}>返す<small>コイン−1・借金−1</small></button><button class="btn sub" id="mAdj">手入力<small>イベントなど</small></button></div></div>
+  <div class="mcard"><div class="mh">お金の記録</div>
+    <div class="chips"><span class="chip ${logFilter?'':'on'}" data-lf="0">すべて</span>${periods.slice().reverse().map(t=>`<span class="chip ${logFilter===t?'on':''}" data-lf="${t}">第${t}期</span>`).join('')}</div>
+    ${groups||'<p class="meta">まだ記録はありません。</p>'}</div>
+  <div class="mcard"><div class="mh">ルールのおさらい</div><ul class="rules">
+    <li><b>①収入</b>チームの仕事力2につき1コイン（社長の2を含む）</li>
+    <li><b>③離職</b>サイコロは1回だけ。出た価値観が守られていなければ1人やめる</li>
+    <li><b>④採用</b>1回1コイン。価値観すべてに「採用」がそろえば成功</li>
+    <li><b>昇進</b>社員→管理職 1コイン／管理職→経営幹部 2コイン</li>
+    <li><b>部下</b>上司1人につき3人まで</li>
+    <li><b>⑤給料</b>1人1コイン（社長も含む）</li>
+    <li><b>借金</b>1コイン単位・上限10・利息なし。第5期のあとに残ると破産</li>
+    <li><b>イベント</b>1〜4期の終わりに2枚引く</li></ul></div>
+  <div class="danger"><button class="linkbtn" id="mReset">ゲームをはじめからやり直す</button></div>`);
+  document.querySelectorAll('[data-lf]').forEach(el=>el.onclick=()=>{logFilter=+el.dataset.lf;menu();});
+  $('#mAdj').onclick=()=>{ openSheet(`<div class="sh-top"><h2>コインを手入力で増減</h2><button class="x" onclick="menu()">×</button></div><p class="hint">イベントカードなどで、アプリが自動で計算しない増減に使います。</p>
+    <div class="row" style="margin:6px 0">${[-3,-2,-1,1,2,3].map(n=>`<button class="btn sub sm" data-q="${n}">${n>0?'+':''}${n}</button>`).join('')}</div>
+    <input type="number" id="adjN" placeholder="例：2 または -3"><input type="search" id="adjW" placeholder="理由（例：イベント）" style="margin-top:8px">
+    <div class="row" style="margin-top:12px"><button class="btn" id="adjOK">反映する</button><button class="btn sub" onclick="menu()">やめる</button></div>`);
+    document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{$('#adjN').value=b.dataset.q;});
+    $('#adjOK').onclick=()=>{const n=parseInt($('#adjN').value,10); if(!n) return menu(); snap(); const w=$('#adjW').value||'手入力'; if(n>0) gain(n,w); else pay(-n,w); render(); menu();}; };
+  $('#mBorrow').onclick=borrow;
+  $('#mRepay').onclick=repay;
+  $('#mReset').onclick=()=>confirmBox('はじめからやり直しますか？（記録は消えます）',()=>{S=fresh();H=[];render();});
 }
 $('#btnNext').onclick=next; $('#btnMenu').onclick=menu; $('#btnBack').onclick=back;
 $('#logo').innerHTML='LKGUF'.split('').map(v=>`<img src="${ICON[v]}" alt="${VN[v]}">`).join('');
