@@ -130,6 +130,7 @@ ul.rules li b{flex:0 0 74px;font-size:.78rem;background:#F1ECE3;border-radius:8p
 .sc{border:2px solid var(--line);border-radius:10px;padding:6px;background:#fff;cursor:pointer;font-size:.72rem}
 .sc-n{font-weight:900;font-size:.74rem;line-height:1.2;margin-bottom:2px}
 header.slim{position:sticky;top:0;z-index:20;padding:7px 10px}
+.mper{font-weight:900;font-size:.8rem;background:var(--ink);color:#fff;border-radius:999px;padding:2px 9px;white-space:nowrap}
 header.slim .hd{gap:6px}
 #hdrPeriod{font-size:.8rem;padding:2px 9px}
 .hstep{font-weight:900;font-size:.8rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -137,20 +138,29 @@ header.slim .hd{gap:6px}
 .hs{display:inline-flex;align-items:center;gap:2px;background:#FCF8F1;border:1px solid var(--line);border-radius:999px;padding:1px 7px;font-size:.66rem;font-weight:800;color:var(--sub)}
 .hs b{font-size:.92rem;color:var(--ink)}.hs.pw{background:var(--grad);color:#fff;border:none}.hs.pw b{color:#fff}.hs.debt b{color:var(--bad)}
 .hs .cn{width:10px;height:10px;border-radius:50%;background:#F6D33C;border:1.5px solid #E0B520;display:inline-block}
-footer .btn.sub{flex:.5;padding:12px 4px;font-size:.85rem}
+footer .btn.sub{flex:.55;padding:12px 2px;font-size:.74rem;white-space:nowrap}
 main section:first-child{margin-top:10px}
 </style>
 </head>
 <body>
-<header class="slim"><div class="hd">
-  <span id="hdrPeriod"></span><span id="hdrStep" class="hstep"></span>
-  <span class="hstats"><span class="hs pw" title="チームの仕事力">力<b id="sPower">0</b></span><span class="hs" title="コイン"><i class="cn"></i><b id="sCoins">0</b></span><span class="hs debt" title="借金">借<b id="sDebt">0</b></span><span class="hs" title="人財">人<b id="sHead">0</b></span></span>
+<header id="hdFull"><div class="hd"><span class="logo" id="logo"></span><h1>DE&I経営ゲーム<small>サポートアプリ v2（12/5ルール）</small></h1><span id="hdrPeriod"></span></div></header>
+<div class="wrap board-sticky" id="board"><div class="board">
+  <div class="stats">
+    <div class="stat pw"><b id="sPower">0</b><span>チームの仕事力</span></div>
+    <div class="stat"><b id="sCoins">0</b><span>コイン</span></div>
+    <div class="stat debt"><b id="sDebt">0</b><span>借金</span></div>
+    <div class="stat"><b id="sHead">0</b><span>人財</span></div>
+  </div>
+  <div class="steps" id="steps"></div>
+</div></div>
+<header class="slim" id="hdSlim"><div class="hd">
+  <span id="mPeriod" class="mper"></span><span id="hdrStep" class="hstep"></span>
+  <span class="hstats"><span class="hs pw">力<b id="mPower">0</b></span><span class="hs"><i class="cn"></i><b id="mCoins">0</b></span><span class="hs debt">借<b id="mDebt">0</b></span><span class="hs">人<b id="mHead">0</b></span></span>
 </div></header>
-<div id="steps" style="display:none"></div>
 <main id="main"></main>
 <footer><div class="in">
   <button class="btn sub" id="btnBack">戻る</button>
-  <button class="btn sub" id="btnView">マット</button>
+  <button class="btn sub" id="btnView">プレイシート</button>
   <button class="btn sub" id="btnMenu">メニュー</button>
   <button class="btn" id="btnNext">次へ</button>
 </div></footer>
@@ -255,9 +265,13 @@ function render(){
   save();
   $('#sCoins').textContent=S.coins; $('#sDebt').textContent=S.debt; $('#sPower').textContent=teamPower(); $('#sHead').textContent=S.members.length;
   $('#hdrPeriod').textContent = S.phase==='play' ? `第${S.t}期` : S.phase==='event' ? `第${S.t}期おわり` : S.phase==='end' ? '結果' : 'はじめる';
+  const isMat = VIEW==='mat' && S.phase!=='setup';
+  $('#hdFull').style.display = isMat?'none':''; $('#board').style.display = isMat?'none':''; $('#hdSlim').style.display = isMat?'':'none';
+  $('#mPeriod').textContent=$('#hdrPeriod').textContent; $('#mPower').textContent=teamPower(); $('#mCoins').textContent=S.coins; $('#mDebt').textContent=S.debt; $('#mHead').textContent=S.members.length;
   $('#hdrStep').textContent = S.phase==='play' ? STEPS[S.step] : S.phase==='event' ? 'イベントを引く' : '';
+  $('#steps').style.display = (S.phase==='play'||S.phase==='event')?'flex':'none';
   $('#btnView').style.display = S.phase==='setup' ? 'none' : '';
-  $('#btnView').textContent = VIEW==='mat' ? '進行' : 'マット';
+  $('#btnView').textContent = VIEW==='mat' ? '進行' : 'プレイシート';
   $('#steps').innerHTML = S.phase==='play' ? STEPS.map((s,i)=>`<span class="${i===S.step?'on':i<S.step?'done':''}">${s}</span>`).join('')
     : S.phase==='event' ? `<span class="on">イベントカードを2枚引く</span>` : '';
   const m=$('#main');
@@ -331,16 +345,16 @@ function viewHire(){
   const r=recruitSet(), pm=promoSet();
   const q=hireQ.trim();
   const list=PPL.filter(p=>!S.members.some(m=>m.id===p.id) && (!q || p.name.includes(q) || (p.kana||'').includes(q)));
-  return `<section><h2><span class="tag">④</span>採用</h2><p class="hint">場から選んだ人財の名前をタップ。価値観はわからないまま採用に挑戦します（1回${hireCost()}コイン、失敗しても戻りません）。その人の価値観すべてに「採用」がそろっていれば成功です。</p>
-  <div class="meta">いまの採用：${r?icons(r):'なし'}</div>
-  <input type="search" id="hireQ" placeholder="名前で探す" value="${hireQ}">
-  <div class="list" style="margin-top:8px">${list.slice(0,q?50:12).map(p=>{const rev=S.revealed.includes(p.id);return `<div class="item" data-hire="${p.id}"><div class="main"><div class="ttl">${p.name}<span class="rom">${p.rom}</span></div><div class="meta">仕事力 ${p.power} ${dots(p.power)}</div><div class="meta">${p.intro}</div>${rev?`<div class="meta">前回失敗：${icons(p.vals,18)}</div>`:''}</div></div>`}).join('')}
-  ${!q?`<p class="hint">名前を入れると、ほかの人も探せます。</p>`:''}</div></section>
-  <section><h2>昇進</h2><p class="hint">昇進は、どの手順でも「プレイマット」画面からいつでもできます。昇進アイコンが人財の価値観すべてにそろっていれば、昇進できます。社員→管理職は1コイン、管理職→経営幹部は2コイン。</p>
+  return `<section><h2><span class="tag">④</span>昇進</h2><p class="hint">昇進は、どの手順でも「プレイシート」画面からいつでもできます。昇進アイコンが人財の価値観すべてにそろっていれば、昇進できます。社員→管理職は1コイン、管理職→経営幹部は2コイン。</p>
   <div class="meta">いまの昇進：${pm?icons(pm):'なし'}</div>
   <div class="row" style="margin:6px 0"><label><input type="checkbox" id="presExec" ${S.presExec?'checked':''}> 社長を経営幹部の層に上げる（無料）</label></div>
   <div class="list">${S.members.filter(m=>m.role!=='exec').map(m=>{const p=P(m.id), st=promoteState(m), ok=st.ok, cost=st.cost, room=st.room;
-    return `<div class="item"><div class="main"><div class="ttl">${roleTag(m.role)} ${p.name}</div><div class="meta">${icons(p.vals,18)} ${ok?'':'昇進アイコンが足りない'}</div></div><button class="btn sm" ${ok&&room?'':'disabled'} data-promo="${m.id}">${m.role==='emp'?'管理職に':'経営幹部に'}（${cost}）</button></div>`}).join('')||'<p class="hint">昇進できる人はいません。</p>'}</div></section>`;
+    return `<div class="item"><div class="main"><div class="ttl">${roleTag(m.role)} ${p.name}</div><div class="meta">${icons(p.vals,18)} ${ok?'':'昇進アイコンが足りない'}</div></div><button class="btn sm" ${ok&&room?'':'disabled'} data-promo="${m.id}">${m.role==='emp'?'管理職に':'経営幹部に'}（${cost}）</button></div>`}).join('')||'<p class="hint">昇進できる人はいません。</p>'}</div></section>
+  <section><h2><span class="tag">④</span>採用</h2><p class="hint">場から選んだ人財の名前をタップ。価値観はわからないまま採用に挑戦します（1回${hireCost()}コイン、失敗しても戻りません）。その人の価値観すべてに「採用」がそろっていれば成功です。</p>
+  <div class="meta">いまの採用：${r?icons(r):'なし'}</div>
+  <input type="search" id="hireQ" placeholder="名前で探す" value="${hireQ}">
+  <div class="list" style="margin-top:8px">${list.slice(0,q?50:12).map(p=>{const rev=S.revealed.includes(p.id);return `<div class="item" data-hire="${p.id}"><div class="main"><div class="ttl">${p.name}<span class="rom">${p.rom}</span></div><div class="meta">仕事力 ${p.power} ${dots(p.power)}</div><div class="meta">${p.intro}</div>${rev?`<div class="meta">前回失敗：${icons(p.vals,18)}</div>`:''}</div></div>`}).join('')}
+  ${!q?`<p class="hint">名前を入れると、ほかの人も探せます。</p>`:''}</div></section>`;
 }
 
 function salaryAmt(){ let n=S.members.length+1; if(evOn('resource') && S.members.length>=5 && !hasVal('G')) n+=2; return n; }
@@ -440,7 +454,7 @@ function viewMat(){
   const mat=tiers.map(([r,lab,col],i)=>{const ms=S.members.filter(m=>m.role===r);
     return `${i?`<div class="mstep">${'<span class="cn"></span>'.repeat(i===1?2:1)}${i===1?2:1}コインで昇進</div>`:''}<div class="tier t${i}" style="background:${col}"><span class="tl" style="color:${col}">${lab}</span><div class="cards">${((r==='exec'&&S.presExec)||(r==='mgr'&&!S.presExec)?pres:'')+ms.map(miniCard).join('')||'<span class="empty">まだいません</span>'}</div></div>`}).join('');
   const sols=S.sols.map(id=>{const x=SL(id);return `<div class="sc" data-solcard="${id}"><div class="sc-n">${x.name}</div><div>${icons(x.vals,16)}</div><div>${fxTags(x.fx)}${x.boost?`<span class="fx">+${x.boost}</span>`:''}</div></div>`}).join('');
-  return `<section class="matwrap"><h2>プレイマット</h2><p class="hint">手元のプレイシートと同じ並びです。カードをタップすると、くわしい情報と昇進ボタンが出ます。</p>
+  return `<section class="matwrap"><h2>プレイシート</h2><p class="hint">手元のプレイシートと同じ並びです。カードをタップすると、くわしい情報と昇進ボタンが出ます。</p>
   <label class="meta"><input type="checkbox" id="presExec2" ${S.presExec?'checked':''}> 社長を経営幹部の層に上げる（無料・管理職を部下にできる）</label>
   <div class="mat">${mat}</div></section>
   <section><h2>実施中のソリューション（${S.sols.length}枚）</h2><div class="sgrid">${sols||'<span class="meta">まだありません</span>'}</div>
@@ -520,6 +534,7 @@ function menu(){
 }
 $('#btnNext').onclick=next; $('#btnMenu').onclick=menu; $('#btnBack').onclick=back;
 $('#btnView').onclick=()=>{VIEW=VIEW==='mat'?'flow':'mat';render();window.scrollTo(0,0);};
+$('#logo').innerHTML='LKGUF'.split('').map(v=>`<img src="${ICON[v]}" alt="${VN[v]}">`).join('');
 
 if(S.phase==='play') applyStartEvents();
 render();
