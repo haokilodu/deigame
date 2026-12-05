@@ -211,11 +211,11 @@ function teamPower(){ return 2 + S.members.reduce((a,m)=>a+powerOf(m),0); }
 function nVals(){ let s=''; for(const m of S.members) for(const v of P(m.id).vals) if(!has(s,v)) s+=v; return s.length; }
 function hasVal(v){ return S.members.some(m=>has(P(m.id).vals,v)); }
 function count(r){ return S.members.filter(m=>m.role===r).length; }
-// 上の層の1人につき、すぐ下の層の部下は3人まで（社長はいる層の上司として数える）
-function orgOK(ex,mg,em,pe){ if(!pe) return ex===0 && em<=3*(mg+1); return mg<=3*(ex+1) && em<=3*mg; }
+// 上の層の1人につき、すぐ下の層の部下は3人まで。管理職を置くには経営幹部の層に上司（社長または経営幹部）が必要
+function orgOK(ex,mg,em,pe){ if(!pe) return ex===0 && mg===0 && em<=3; return mg<=3*(ex+1) && em<=3*mg; }
 function orgMsg(){ return '部下が多すぎます。上司1人につき部下3人までです。昇進で上司を増やしてください'; }
 function canAdd(role){ const c={exec:count('exec'),mgr:count('mgr'),emp:count('emp')}; c[role]++; return orgOK(c.exec,c.mgr,c.emp,S.presExec); }
-function canPromote(m){ const c={exec:count('exec'),mgr:count('mgr'),emp:count('emp')}; const to=m.role==='emp'?'mgr':'exec'; c[m.role]--; c[to]++; return orgOK(c.exec,c.mgr,c.emp,S.presExec); }
+function canPromote(m){ const c={exec:count('exec'),mgr:count('mgr'),emp:count('emp')}; const to=m.role==='emp'?'mgr':'exec'; c[m.role]--; c[to]++; return orgOK(c.exec,c.mgr,c.emp,S.presExec||to==='mgr'); }
 
 // ---------- お金 ----------
 function addLog(txt, amt, dd){ S.log.unshift({t:S.t, txt, amt, dd:dd||0, c:S.coins, d:S.debt}); }
@@ -256,6 +256,7 @@ function applyStartEvents(){
 function removeMember(id){
   const m=S.members.find(x=>x.id===id); if(!m) return;
   S.members=S.members.filter(x=>x.id!==id);
+  if(S.presExec && !count('exec') && !count('mgr') && count('emp')<=3) S.presExec=false;
   if(!orgOK(count('exec'),count('mgr'),count('emp'),S.presExec)) setTimeout(()=>toast(orgMsg()),400);
 }
 
@@ -311,12 +312,13 @@ function viewIncome(){
   <div class="row" style="justify-content:center;margin-top:8px">${S.incomeDone?'<span class="safe">受け取りました</span>':`<button class="btn" data-act="income">収入を受け取る</button>`}</div></section>`;
 }
 
-let solFilter='';
+let solFilter='', solQ='';
 function viewSols(){
-  const list=SOL.filter(s=>!solFilter || has(s.vals,solFilter));
+  const q=solQ.trim(); const list=SOL.filter(s=>(!solFilter || has(s.vals,solFilter)) && (!q || s.name.includes(q) || (s.desc||'').includes(q)));
   return `<section><h2><span class="tag">②</span>ソリューション</h2><p class="hint">山札から5枚引き、実施するカードをタップ。コインは自動で引かれます。この期に実施したものは、もう一度タップで取り消せます。</p>
   <div class="chips"><span class="chip ${solFilter?'':'on'}" data-sf="">すべて</span>${'LKGUF'.split('').map(v=>`<span class="chip ${solFilter===v?'on':''}" data-sf="${v}">${VN[v]}</span>`).join('')}</div>
-  <div class="list">${list.map(s=>{const own=S.sols.includes(s.id), now=S.bought.includes(s.id);return `<div class="item ${own?'sel':''} ${own&&!now?'dim':''}" data-sol="${s.id}">
+  <input type="search" id="solQ" placeholder="ソリューション名で探す" value="${solQ}" style="margin:8px 0">
+  <div class="list">${list.length?'':'<p class="hint">見つかりません</p>'}${list.map(s=>{const own=S.sols.includes(s.id), now=S.bought.includes(s.id);return `<div class="item ${own?'sel':''} ${own&&!now?'dim':''}" data-sol="${s.id}">
    <div class="main"><div class="ttl">${s.name}</div><div class="meta">${fxTags(s.fx)}${s.boost?`<span class="fx">仕事力+${s.boost}</span>`:''}</div><div class="meta">${s.desc}</div></div>
    <div style="text-align:right">${icons(s.vals)}<div><span class="coin">${s.cost}</span></div>${own?`<div class="meta">${now?'この期に実施':'実施ずみ'}</div>`:''}</div></div>`}).join('')}</div></section>`;
 }
@@ -344,17 +346,20 @@ function viewTurnover(){
   <p class="meta" style="margin:12px 0 4px">実物のサイコロを振った場合は、出た目をタップ${n===2?'（1回目→2回目の順に）':''}</p><div class="dpick">${[1,2,3,4,5,6].map(d=>`<button data-die="${d}">${d}</button>`).join('')}</div>${S.diceBuf&&S.diceBuf.length?`<p class="meta">1回目：${S.diceBuf[0]}</p>`:''}`}${res}</section>`;
 }
 
+let promoFromMenu=false;
+function promoSection(tag){ const pm=promoSet();
+  return `<section><h2>${tag?'<span class="tag">④</span>':''}昇進</h2><p class="hint">昇進は、どの手順でも「プレイシート」画面からいつでもできます。昇進アイコンが人財の価値観すべてにそろっていれば、昇進できます。社員→管理職は1コイン、管理職→経営幹部は2コイン。</p>
+  <div class="meta">いまの昇進：${pm?icons(pm):'なし'}</div>
+  <div class="meta" style="margin:6px 0">社長：${S.presExec?'経営幹部の層':'管理職の層（だれかが管理職に昇進すると、経営幹部の層に上がります）'}</div>
+  <div class="list">${S.members.filter(m=>m.role!=='exec').map(m=>{const p=P(m.id), st=promoteState(m), ok=st.ok, cost=st.cost, room=st.room;
+    return `<div class="item"><div class="main"><div class="ttl">${roleTag(m.role)} ${p.name}</div><div class="meta">${icons(p.vals,18)} ${ok?'':'昇進アイコンが足りない'}</div></div><button class="btn sm" ${ok&&room?'':'disabled'} data-promo="${m.id}">${m.role==='emp'?'管理職に':'経営幹部に'}（${cost}）</button></div>`}).join('')||'<p class="hint">昇進できる人はいません。</p>'}</div></section>`; }
 let hireQ='';
 function hireCost(){ if(evOn('rehire') && S.members.length<=4 && !S.freeUsed) return 0; if(evOn('hiring') && !has(setOf('r'),'U')) return 2; return 1; }
 function viewHire(){
   const r=recruitSet(), pm=promoSet();
   const q=hireQ.trim();
   const list=PPL.filter(p=>!S.members.some(m=>m.id===p.id) && (!q || p.name.includes(q) || (p.kana||'').includes(q)));
-  return `<section><h2><span class="tag">④</span>昇進</h2><p class="hint">昇進は、どの手順でも「プレイシート」画面からいつでもできます。昇進アイコンが人財の価値観すべてにそろっていれば、昇進できます。社員→管理職は1コイン、管理職→経営幹部は2コイン。</p>
-  <div class="meta">いまの昇進：${pm?icons(pm):'なし'}</div>
-  <div class="row" style="margin:6px 0"><label><input type="checkbox" id="presExec" ${S.presExec?'checked':''}> 社長を経営幹部の層に上げる（無料）</label></div>
-  <div class="list">${S.members.filter(m=>m.role!=='exec').map(m=>{const p=P(m.id), st=promoteState(m), ok=st.ok, cost=st.cost, room=st.room;
-    return `<div class="item"><div class="main"><div class="ttl">${roleTag(m.role)} ${p.name}</div><div class="meta">${icons(p.vals,18)} ${ok?'':'昇進アイコンが足りない'}</div></div><button class="btn sm" ${ok&&room?'':'disabled'} data-promo="${m.id}">${m.role==='emp'?'管理職に':'経営幹部に'}（${cost}）</button></div>`}).join('')||'<p class="hint">昇進できる人はいません。</p>'}</div></section>
+  return promoSection(true)+`
   <section><h2><span class="tag">④</span>採用</h2><p class="hint">場から選んだ人財の名前をタップ。価値観はわからないまま採用に挑戦します（1回${hireCost()}コイン、失敗しても戻りません）。その人の価値観すべてに「採用」がそろっていれば成功です。</p>
   <div class="meta">いまの採用：${r?icons(r):'なし'}</div>
   <input type="search" id="hireQ" placeholder="名前で探す" value="${hireQ}">
@@ -404,14 +409,13 @@ function bindAll(){
   document.querySelectorAll('[data-leave]').forEach(el=>el.onclick=()=>{snap();const [i,id]=el.dataset.leave.split(':').map(Number);const h=S.turnover.hits[i];
     removeMember(id); addLog(`${P(id).name}さんが離職（${h.vals.map(v=>VN[v]).join('・')}）`,0); h.who=id; h.done=true; render();});
   document.querySelectorAll('[data-die]').forEach(el=>el.onclick=()=>{snap();const d=+el.dataset.die;S.diceBuf=(S.diceBuf||[]).concat(d);if(S.diceBuf.length>=(dbl()?2:1)) rollAll(S.diceBuf); render();});
+  const sq=$('#solQ'); if(sq) sq.oninput=e=>{solQ=e.target.value; const pos=e.target.selectionStart; render(); const n=$('#solQ'); n.focus(); n.setSelectionRange(pos,pos);};
   const hq=$('#hireQ'); if(hq) hq.oninput=e=>{hireQ=e.target.value; const pos=e.target.selectionStart; render(); const n=$('#hireQ'); n.focus(); n.setSelectionRange(pos,pos);};
   document.querySelectorAll('[data-hire]').forEach(el=>el.onclick=()=>tryHire(+el.dataset.hire));
   document.querySelectorAll('[data-promo]').forEach(el=>el.onclick=()=>promote(+el.dataset.promo));
   document.querySelectorAll('[data-view]').forEach(el=>el.onclick=()=>{VIEW=el.dataset.view;render();window.scrollTo(0,0);});
   document.querySelectorAll('[data-card]').forEach(el=>el.onclick=()=>cardSheet(+el.dataset.card));
   document.querySelectorAll('[data-solcard]').forEach(el=>el.onclick=()=>{const x=SL(+el.dataset.solcard);openSheet(`<div class="sh-top"><h2>${x.name}</h2><button class="x" onclick="closeSheet()">×</button></div><p>${icons(x.vals,30)}　<span class="coin">${x.cost}</span></p><p>${fxTags(x.fx)}${x.boost?`<span class="fx">仕事力+${x.boost}</span>`:''}</p><p class="meta">${x.desc}</p>`);});
-  const pe2=$('#presExec2'); if(pe2) pe2.onchange=e=>{ const v=e.target.checked; if(!orgOK(count('exec'),count('mgr'),count('emp'),v)){ e.target.checked=!v; return toast(v?'社長を経営幹部の層に上げると、社員の上司が足りなくなります（管理職1人につき社員3人まで）':'経営幹部がいる、または社員が多いため、社長を管理職の層に戻せません'); } snap(); S.presExec=v; render(); };
-  const pe=$('#presExec'); if(pe) pe.onchange=e=>{ const v=e.target.checked; if(!orgOK(count('exec'),count('mgr'),count('emp'),v)){ e.target.checked=!v; return toast(v?'社長を経営幹部の層に上げると、社員の上司が足りなくなります（管理職1人につき社員3人まで）':'経営幹部がいる、または社員が多いため、社長を管理職の層に戻せません'); } snap(); S.presExec=v; render(); };
   document.querySelectorAll('[data-ev]').forEach(el=>el.onclick=()=>{snap();const k=el.dataset.ev;const i=S.pendingEv.indexOf(k);
     if(i>=0) S.pendingEv.splice(i,1); else if(S.pendingEv.length<2) S.pendingEv.push(k); render();});
 }
@@ -440,8 +444,9 @@ function promote(id){
   const m=S.members.find(x=>x.id===id); if(!m || m.role==='exec') return;
   const st=promoteState(m);
   if(!st.ok) return toast('昇進アイコンが、この人の価値観すべてにそろっていません');
-  if(!st.room) return toast('組織の枠が足りません（上司1人につき部下3人まで）。経営幹部に昇進させるには、先に社長を経営幹部の層に上げてください');
-  confirmBox(`${P(m.id).name}さんを${st.to}にしますか？（${st.cost}コイン）`,()=>{snap();pay(st.cost,`昇進：${P(m.id).name}`); m.role=m.role==='emp'?'mgr':'exec'; render();});
+  if(!st.room) return toast(m.role==='emp'?'管理職の枠が足りません（経営幹部の層の1人につき管理職3人まで）':'組織の枠が足りません（上司1人につき部下3人まで）');
+  const up=m.role==='emp'&&!S.presExec, fm=promoFromMenu; promoFromMenu=false;
+  confirmBox(`${P(m.id).name}さんを${st.to}にしますか？（${st.cost}コイン）${up?'<br><span class="meta">管理職の上司として、社長が経営幹部の層に上がります</span>':''}`,()=>{snap();pay(st.cost,`昇進：${P(m.id).name}`); if(up) S.presExec=true; m.role=m.role==='emp'?'mgr':'exec'; render(); if(fm) menu();});
 }
 function cardSheet(id){
   const m=S.members.find(x=>x.id===id), p=P(id), b=boostOf(m);
@@ -460,7 +465,7 @@ function viewMat(){
     return `${i?`<div class="mstep">${'<span class="cn"></span>'.repeat(i===1?2:1)}${i===1?2:1}コインで昇進</div>`:''}<div class="tier t${i}" style="background:${col}"><span class="tl" style="color:${col}">${lab}</span><div class="cards">${((r==='exec'&&S.presExec)||(r==='mgr'&&!S.presExec)?pres:'')+ms.map(miniCard).join('')||'<span class="empty">まだいません</span>'}</div></div>`}).join('');
   const sols=S.sols.map(id=>{const x=SL(id);return `<div class="sc" data-solcard="${id}"><div class="sc-n">${x.name}</div><div>${icons(x.vals,16)}</div><div>${fxTags(x.fx)}${x.boost?`<span class="fx">+${x.boost}</span>`:''}</div></div>`}).join('');
   return `<section class="matwrap"><h2>プレイシート</h2><p class="hint">手元のプレイシートと同じ並びです。カードをタップすると、くわしい情報と昇進ボタンが出ます。</p>
-  <label class="meta"><input type="checkbox" id="presExec2" ${S.presExec?'checked':''}> 社長を経営幹部の層に上げる（無料・管理職を部下にできる）</label>
+  <div class="meta" style="margin:6px 0">社長：${S.presExec?'経営幹部の層':'管理職の層（だれかが管理職に昇進すると、経営幹部の層に上がります）'}</div>
   ${orgOK(count('exec'),count('mgr'),count('emp'),S.presExec)?'':`<p class="hint" style="background:#fde8e8;color:#b42318;border-color:#f5b5b5">⚠ ${orgMsg()}（上司1人につき、すぐ下の層の部下は3人まで）</p>`}
   <div class="mat">${mat}</div></section>
   <section><h2>実施中のソリューション（${S.sols.length}枚）</h2><div class="sgrid">${sols||'<span class="meta">まだありません</span>'}</div>
@@ -514,6 +519,7 @@ function menu(){
   <div class="mcard"><div class="mh">お金</div>
     <div class="money"><div><span>コイン</span><b>${S.coins}</b></div><div class="dbt"><span>借金（上限10）</span><b>${S.debt}</b></div></div>
     <div class="mbtns"><button class="btn sub" id="mBorrow">借りる<small>コイン+1・借金+1</small></button><button class="btn sub" id="mRepay" ${S.debt&&S.coins?'':'disabled'}>返す<small>コイン−1・借金−1</small></button><button class="btn sub" id="mAdj">手入力<small>イベントなど</small></button></div></div>
+  ${S.phase==='play'||S.phase==='event'?`<div class="mcard mpromo">${promoSection(false)}</div>`:''}
   <div class="mcard"><div class="mh">お金の記録</div>
     <div class="chips"><span class="chip ${logFilter?'':'on'}" data-lf="0">すべて</span>${periods.slice().reverse().map(t=>`<span class="chip ${logFilter===t?'on':''}" data-lf="${t}">第${t}期</span>`).join('')}</div>
     ${groups||'<p class="meta">まだ記録はありません。</p>'}</div>
@@ -522,12 +528,13 @@ function menu(){
     <li><b>③離職</b>サイコロは1回だけ。出た価値観が守られていなければ1人やめる</li>
     <li><b>④採用</b>1回1コイン。価値観すべてに「採用」がそろえば成功</li>
     <li><b>昇進</b>社員→管理職 1コイン／管理職→経営幹部 2コイン</li>
-    <li><b>部下</b>上司1人につき3人まで</li>
+    <li><b>部下</b>上司1人につき、すぐ下の層の3人まで。管理職を置くと、社長は経営幹部の層に上がる</li>
     <li><b>⑤給料</b>1人1コイン（社長も含む）</li>
     <li><b>借金</b>1コイン単位・上限10・利息なし。第5期のあとに残ると破産</li>
     <li><b>イベント</b>1〜4期の終わりに2枚引く</li></ul></div>
   <div class="danger"><button class="linkbtn" id="mReset">ゲームをはじめからやり直す</button></div>`);
   document.querySelectorAll('[data-lf]').forEach(el=>el.onclick=()=>{logFilter=+el.dataset.lf;menu();});
+  document.querySelectorAll('#sheet [data-promo]').forEach(el=>el.onclick=()=>{promoFromMenu=true; promote(+el.dataset.promo);});
   $('#mAdj').onclick=()=>{ openSheet(`<div class="sh-top"><h2>コインを手入力で増減</h2><button class="x" onclick="menu()">×</button></div><p class="hint">イベントカードなどで、アプリが自動で計算しない増減に使います。</p>
     <div class="row" style="margin:6px 0">${[-3,-2,-1,1,2,3].map(n=>`<button class="btn sub sm" data-q="${n}">${n>0?'+':''}${n}</button>`).join('')}</div>
     <input type="number" id="adjN" placeholder="例：2 または -3"><input type="search" id="adjW" placeholder="理由（例：イベント）" style="margin-top:8px">
