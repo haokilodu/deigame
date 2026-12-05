@@ -28,10 +28,11 @@ header h1 small{display:block;font-size:.66rem;color:var(--sub);font-weight:700}
 .stat{flex:1;text-align:center;border-radius:11px;background:#FCF8F1;border:1px solid var(--line);padding:4px}
 .stat.pw{flex:1.3;background:var(--grad);color:#fff;border:none}
 .stat b{display:block;font-size:1.3rem;font-weight:900;line-height:1.2}
-.stat span{font-size:.66rem;font-weight:700;color:var(--sub)}.stat.pw span{color:#fff}
+.stat span{display:block;font-size:clamp(8px,2.6vw,.66rem);font-weight:700;color:var(--sub);white-space:nowrap;letter-spacing:-.03em}.stat.pw span{color:#fff}
 .stat.debt b{color:var(--bad)}
-.steps{display:flex;gap:5px;margin:8px 0 2px}
-.steps span{flex:1;min-width:0;text-align:center;font-size:.62rem;font-weight:900;padding:8px 2px;border-radius:12px;border:2px solid #D9CBB4;background:linear-gradient(#fff,#F4EBDC);box-shadow:0 3px 0 #D9CBB4;color:var(--sub);white-space:nowrap;overflow:hidden}
+.steps{display:flex;gap:4px;margin:8px 0 2px}
+.steps span{flex:1;min-width:0;text-align:center;font-weight:900;padding:5px 1px;border-radius:12px;border:2px solid #D9CBB4;background:linear-gradient(#fff,#F4EBDC);box-shadow:0 3px 0 #D9CBB4;color:var(--sub);line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap;letter-spacing:-.04em;font-size:clamp(6.5px,2.2vw,.66rem)}
+.steps span i{font-style:normal;font-size:.8rem;line-height:1.1}
 .steps span.on{background:var(--grad);border-color:#D9785A;color:#fff;box-shadow:0 3px 0 #B9573F}
 .steps span.done{opacity:.55}
 main{max-width:720px;margin:0 auto;padding:0 12px}
@@ -46,6 +47,7 @@ section h2 .tag{font-size:.75rem;background:var(--grad);color:#fff;border-radius
 .btn.sm{padding:7px 11px;font-size:.8rem;border-radius:11px}
 .btn:disabled{opacity:.4}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row+.hint,.row+p,.row+.meta,.row+div,.row+input{margin-top:14px}
 .list{display:flex;flex-direction:column;gap:9px}
 .item{border:2px solid var(--line);border-radius:16px;padding:11px 12px;display:flex;gap:10px;align-items:flex-start;background:#fff;box-shadow:0 3px 0 var(--line);cursor:pointer}
 .item.sel{border-color:var(--accent);box-shadow:0 3px 0 var(--accent);background:#F3F8FE}
@@ -93,7 +95,7 @@ footer .btn{flex:1}footer .btn.sub{flex:.55}
 .mh{font-weight:900;font-size:.95rem;margin-bottom:8px}
 .money{display:flex;gap:8px}.money div{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;text-align:center;padding:6px}
 .money span{display:block;font-size:.7rem;color:var(--sub);font-weight:700}.money b{font-size:1.6rem;font-weight:900}.money .dbt b{color:var(--bad)}
-.mbtns{display:flex;gap:6px;margin-top:10px}.mbtns .btn{flex:1;padding:9px 4px;font-size:.9rem;line-height:1.25}.mbtns small{display:block;font-size:.6rem;font-weight:700;color:var(--sub)}
+.mbtns{display:flex;gap:6px;margin-top:10px}.mbtns .btn{flex:1;padding:9px 4px;font-size:.9rem;line-height:1.25}.mbtns small{display:block;font-size:clamp(.5rem,2.3vw,.62rem);font-weight:700;color:var(--sub);white-space:nowrap;letter-spacing:-.03em}
 .lg-h{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:#fff;border-radius:10px;padding:5px 10px;margin:10px 0 4px;font-size:.82rem}
 .lg-h .plus{color:#8fe3ad}.lg-h .minus{color:#ffb3c0}
 table.lg{width:100%;border-collapse:collapse;font-size:.78rem}
@@ -148,10 +150,13 @@ main section:first-child{margin-top:10px}
 #hdFull h1{font-size:.68rem;font-weight:700;color:var(--sub);display:flex;align-items:baseline;gap:4px}
 #hdFull h1 small{display:inline;font-size:.6rem}
 #hdFull #hdrPeriod{font-size:.72rem;padding:1px 9px}
-.mtabs{display:flex;gap:6px;position:sticky;top:-18px;background:#fff;padding:6px 0 8px;z-index:2;border-bottom:1px solid var(--line);margin-bottom:6px}
-.mtab{flex:1;border:2px solid var(--line);border-radius:12px;padding:8px 0;font-weight:900;font-size:.9rem;background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--line);cursor:pointer;font-family:inherit}
-.mtab.on{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:none}
+.mtabs{display:flex;gap:4px;position:sticky;top:-18px;background:#F4EBDC;padding:4px;border-radius:14px;z-index:2;margin:12px 0 0}
+.mtab{flex:1;border:none;border-radius:11px;padding:9px 0;font-weight:900;font-size:.9rem;background:transparent;color:var(--sub);cursor:pointer;font-family:inherit}
+.mtab.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(80,50,20,.18)}
+.mreset{text-align:right;margin:8px 2px 0}.mreset .linkbtn{font-size:.75rem}
 .mbody section{border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;background:#FFFCF7;box-shadow:none}
+.nm{white-space:nowrap}
+.item .main{min-width:0}
 </style>
 </head>
 <body>
@@ -282,7 +287,7 @@ function render(){
   $('#steps').style.display = (S.phase==='play'||S.phase==='event')?'flex':'none';
   $('#btnView').style.display = S.phase==='setup' ? 'none' : '';
   $('#btnView').textContent = VIEW==='mat' ? '進行' : 'プレイシート';
-  $('#steps').innerHTML = S.phase==='play' ? STEPS.map((s,i)=>`<span class="${i===S.step?'on':i<S.step?'done':''}">${s}</span>`).join('')
+  $('#steps').innerHTML = S.phase==='play' ? STEPS.map((s,i)=>`<span class="${i===S.step?'on':i<S.step?'done':''}"><i>${s[0]}</i>${s.slice(1)}</span>`).join('')
     : S.phase==='event' ? `<span class="on">イベントカードを2枚引く</span>` : '';
   const m=$('#main');
   if(S.phase!=='setup' && VIEW==='mat') m.innerHTML=viewMat();
@@ -300,7 +305,7 @@ function viewSetup(){
   const cand=PPL.filter(p=>p.power===2);
   return `<section><h2>はじめの2人を選ぶ</h2><p class="hint">配られた仕事力2の人財カード2枚を選んでください。所持金7コインからスタートします。</p>
   <div class="list">${cand.map(p=>{const on=S.members.some(m=>m.id===p.id);return `<div class="item ${on?'sel':''}" data-setup="${p.id}">
-   <div class="main"><div class="ttl">${p.name}<span class="rom">${p.rom}</span></div><div class="meta">${icons(p.vals)}</div><div class="meta">仕事力 ${p.power} ${dots(p.power)}</div></div></div>`}).join('')}</div></section>`;
+   <div class="main"><div class="ttl"><span class="nm">${p.name}</span><span class="rom">${p.rom}</span></div><div class="meta">${icons(p.vals)}</div><div class="meta">仕事力 ${p.power} ${dots(p.power)}</div></div></div>`}).join('')}</div></section>`;
 }
 
 function viewEvBanner(){
@@ -352,11 +357,11 @@ function viewTurnover(){
 
 let promoFromMenu=false;
 function promoSection(tag){ const pm=promoSet();
-  return `<section><h2>${tag?'<span class="tag">④</span>':''}昇進</h2><p class="hint">昇進は、どの手順でも「プレイシート」画面からいつでもできます。昇進アイコンが人財の価値観すべてにそろっていれば、昇進できます。社員→管理職は1コイン、管理職→経営幹部は2コイン。</p>
+  return `<section>${tag?'<h2><span class="tag">④</span>昇進</h2>':''}<p class="hint">昇進は、どの手順でも「プレイシート」画面からいつでもできます。昇進アイコンが人財の価値観すべてにそろっていれば、昇進できます。社員→管理職は1コイン、管理職→経営幹部は2コイン。</p>
   <div class="meta">いまの昇進：${pm?icons(pm):'なし'}</div>
   <div class="meta" style="margin:6px 0">社長：${S.presExec?'経営幹部の層':'管理職の層（だれかが管理職に昇進すると、経営幹部の層に上がります）'}</div>
   <div class="list">${S.members.filter(m=>m.role!=='exec').map(m=>{const p=P(m.id), st=promoteState(m), ok=st.ok, cost=st.cost, room=st.room;
-    return `<div class="item"><div class="main"><div class="ttl">${roleTag(m.role)} ${p.name}</div><div class="meta">${icons(p.vals,18)} ${ok?'':'昇進アイコンが足りない'}</div></div><button class="btn sm" ${ok&&room?'':'disabled'} data-promo="${m.id}">${m.role==='emp'?'管理職に':'経営幹部に'}（${cost}）</button></div>`}).join('')||'<p class="hint">昇進できる人はいません。</p>'}</div></section>`; }
+    return `<div class="item"><div class="main"><div class="ttl">${roleTag(m.role)} <span class="nm">${p.name}</span></div><div class="meta">${icons(p.vals,18)} ${ok?'':'昇進アイコンが足りない'}</div></div><button class="btn sm" ${ok&&room?'':'disabled'} data-promo="${m.id}">${m.role==='emp'?'管理職に':'経営幹部に'}（${cost}）</button></div>`}).join('')||'<p class="hint">昇進できる人はいません。</p>'}</div></section>`; }
 let hireQ='';
 function hireCost(){ if(evOn('rehire') && S.members.length<=4 && !S.freeUsed) return 0; if(evOn('hiring') && !has(setOf('r'),'U')) return 2; return 1; }
 function viewHire(){
@@ -367,7 +372,7 @@ function viewHire(){
   <section><h2><span class="tag">④</span>採用</h2><p class="hint">場から選んだ人財の名前をタップ。価値観はわからないまま採用に挑戦します（1回${hireCost()}コイン、失敗しても戻りません）。その人の価値観すべてに「採用」がそろっていれば成功です。</p>
   <div class="meta">いまの採用：${r?icons(r):'なし'}</div>
   <input type="search" id="hireQ" placeholder="名前で探す" value="${hireQ}">
-  <div class="list" style="margin-top:8px">${list.slice(0,q?50:12).map(p=>{const rev=S.revealed.includes(p.id);return `<div class="item" data-hire="${p.id}"><div class="main"><div class="ttl">${p.name}<span class="rom">${p.rom}</span></div><div class="meta">仕事力 ${p.power} ${dots(p.power)}</div><div class="meta">${p.intro}</div>${rev?`<div class="meta">前回失敗：${icons(p.vals,18)}</div>`:''}</div></div>`}).join('')}
+  <div class="list" style="margin-top:8px">${list.slice(0,q?50:12).map(p=>{const rev=S.revealed.includes(p.id);return `<div class="item" data-hire="${p.id}"><div class="main"><div class="ttl"><span class="nm">${p.name}</span><span class="rom">${p.rom}</span></div><div class="meta">仕事力 ${p.power} ${dots(p.power)}</div><div class="meta">${p.intro}</div>${rev?`<div class="meta">前回失敗：${icons(p.vals,18)}</div>`:''}</div></div>`}).join('')}
   ${!q?`<p class="hint">名前を入れると、ほかの人も探せます。</p>`:''}</div></section>`;
 }
 
@@ -385,7 +390,7 @@ function viewOrg(){
   const rows=[...S.members].sort((a,b)=>({exec:0,mgr:1,emp:2})[a.role]-({exec:0,mgr:1,emp:2})[b.role]);
   return `<section><h2>いまの組織</h2>
   <div class="item"><div class="main"><div class="ttl">${roleTag('pres')} 社長 ${S.presExec?'（経営幹部の層）':'（管理職の層）'}</div><div class="meta">仕事力2・やめない</div></div><div class="pow">2</div></div>
-  <div class="list" style="margin-top:8px">${rows.map(m=>{const p=P(m.id),b=boostOf(m);return `<div class="item"><div class="main"><div class="ttl">${roleTag(m.role)} ${p.name}</div><div class="meta">${icons(p.vals,18)} もとの仕事力${p.power}${b?` ＋強化${b}`:''}</div></div><div class="pow">${p.power+b}</div></div>`}).join('')}</div>
+  <div class="list" style="margin-top:8px">${rows.map(m=>{const p=P(m.id),b=boostOf(m);return `<div class="item"><div class="main"><div class="ttl">${roleTag(m.role)} <span class="nm">${p.name}</span></div><div class="meta">${icons(p.vals,18)} もとの仕事力${p.power}${b?` ＋強化${b}`:''}</div></div><div class="pow">${p.power+b}</div></div>`}).join('')}</div>
   <div class="meta" style="margin-top:8px">採用：${icons(setOf('r')||'',18)||'なし'}　離職防止：${icons(setOf('s')||'',18)||'なし'}　昇進：${icons(setOf('p')||'',18)||'なし'}</div></section>`;
 }
 
@@ -521,14 +526,14 @@ function menu(){
       <td class="${l.amt>0?'plus':l.amt<0?'minus':''}">${sign(l.amt)}</td><td class="${l.dd>0?'minus':l.dd<0?'plus':''}">${sign(l.dd)}</td>
       <td class="bal">${l.c!=null?`${l.c}<small>コイン</small>${l.d?` / <span class="minus">${l.d}</span><small>借金</small>`:''}`:''}</td></tr>`).join('')}</table>`}).join('');
   const tabs=[['money','お金'],['promo','昇進'],['log','記録'],['rule','ルール']];
-  const body={money:`  <div class="mcard"><div class="mh">お金</div>
+  const body={money:`  <div class="mcard">
     <div class="money"><div><span>コイン</span><b>${S.coins}</b></div><div class="dbt"><span>借金（上限10）</span><b>${S.debt}</b></div></div>
-    <div class="mbtns"><button class="btn sub" id="mBorrow">借りる<small>コイン+1・借金+1</small></button><button class="btn sub" id="mRepay" ${S.debt&&S.coins?'':'disabled'}>返す<small>コイン−1・借金−1</small></button><button class="btn sub" id="mAdj">手入力<small>イベントなど</small></button></div></div>
+    <div class="mbtns"><button class="btn sub" id="mBorrow">借りる<small>コイン+1 借金+1</small></button><button class="btn sub" id="mRepay" ${S.debt&&S.coins?'':'disabled'}>返す<small>コイン−1 借金−1</small></button><button class="btn sub" id="mAdj">手入力<small>イベントなど</small></button></div></div>
 `, promo:`  ${S.phase==='play'||S.phase==='event'?promoSection(false):'<p class="hint">ゲームがはじまると昇進できます。</p>'}
-`, log:`  <div class="mcard"><div class="mh">お金の記録</div>
+`, log:`  <div class="mcard">
     <div class="chips"><span class="chip ${logFilter?'':'on'}" data-lf="0">すべて</span>${periods.slice().reverse().map(t=>`<span class="chip ${logFilter===t?'on':''}" data-lf="${t}">第${t}期</span>`).join('')}</div>
     ${groups||'<p class="meta">まだ記録はありません。</p>'}</div>
-`, rule:`  <div class="mcard"><div class="mh">ルールのおさらい</div><ul class="rules">
+`, rule:`  <div class="mcard"><ul class="rules">
     <li><b>①収入</b>チームの仕事力2につき1コイン（社長の2を含む）</li>
     <li><b>③離職</b>サイコロは1回だけ。出た価値観が守られていなければ1人やめる</li>
     <li><b>④採用</b>1回1コイン。価値観すべてに「採用」がそろえば成功</li>
@@ -537,9 +542,10 @@ function menu(){
     <li><b>⑤給料</b>1人1コイン（社長も含む）</li>
     <li><b>借金</b>1コイン単位・上限10・利息なし。第5期のあとに残ると破産</li>
     <li><b>イベント</b>1〜4期の終わりに2枚引く</li></ul></div>
-  <div class="danger"><button class="linkbtn" id="mReset">ゲームをはじめからやり直す</button></div>`}[menuTab];
+`}[menuTab];
   openSheet(`<div class="sh-top"><h2>メニュー</h2><button class="x" onclick="closeSheet()">×</button></div>
   <div class="mtabs">${tabs.map(([k,l])=>`<button class="mtab ${menuTab===k?'on':''}" data-mt="${k}">${l}</button>`).join('')}</div>
+  <div class="mreset"><button class="linkbtn" id="mReset">ゲームをはじめからやり直す</button></div>
   <div class="mbody">${body}</div>`);
   document.querySelectorAll('[data-mt]').forEach(el=>el.onclick=()=>{menuTab=el.dataset.mt;menu();});
   document.querySelectorAll('[data-lf]').forEach(el=>el.onclick=()=>{logFilter=+el.dataset.lf;menu();});
