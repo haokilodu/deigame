@@ -196,6 +196,7 @@ section.plain{border:none;box-shadow:none;padding:0;margin:0;background:none}
 @media (prefers-reduced-motion:reduce){.fx-float,.fx-burst,.fx-conf,.fx-pulse{animation-duration:.01s!important}}
 #btnBack.off{opacity:.45}
 .backflow{display:inline-flex;align-items:center;gap:4px;margin:10px 0 0;padding:8px 14px;border:2px solid #D9CBB4;border-radius:999px;background:#fff;font-family:inherit;font-weight:900;font-size:.85rem;color:var(--ink);box-shadow:0 2px 0 #D9CBB4;cursor:pointer}
+footer #btnView.matback{flex:1;font-size:1rem;padding:13px 10px}
 </style>
 </head>
 <body>
@@ -331,7 +332,7 @@ function render(){
   $('#hdrStep').textContent = S.phase==='play' ? STEPS[S.step] : S.phase==='event' ? 'イベントを引く' : '';
   $('#steps').style.display = (S.phase==='play'||S.phase==='event')?'flex':'none';
   $('#btnView').style.display = S.phase==='setup' ? 'none' : '';
-  $('#btnView').textContent = VIEW==='mat' ? '進行へ' : 'プレイシート';
+  $('#btnView').textContent = VIEW==='mat' ? '‹ 進行画面に戻る' : 'プレイシート';
   $('#steps').innerHTML = S.phase==='play' ? STEPS.map((s,i)=>`<span class="${i===S.step?'on':i<S.step?'done':''}"><i>${i<S.step?'✓':i+1}</i>${s.slice(1)}</span>`).join('')
     : S.phase==='event' ? `<span class="on wide"><i>!</i>イベントカードを2枚引く</span>` : '';
   const m=$('#main');
@@ -343,6 +344,10 @@ function render(){
   const nb=$('#btnNext');
   nb.textContent = S.phase==='setup'?'この2人でスタート': S.phase==='end'?'はじめから': S.phase==='event'?'次の期へ': (S.step===4? (S.t===5?'ゲーム終了':'期を終える') : '次へ');
   nb.disabled = (S.phase==='setup' && S.members.length!==2) || (S.phase==='event' && S.pendingEv.length!==2);
+  // プレイシートは「いまの状況を見る」ための画面。ここからは進めず、必ず進行画面に戻ってから「次へ」
+  const isMatV = VIEW==='mat' && S.phase!=='setup';
+  ['#btnBack','#btnMenu','#btnNext'].forEach(q=>$(q).style.display=isMatV?'none':'');
+  $('#btnView').classList.toggle('matback', isMatV); $('#btnView').classList.toggle('sub', !isMatV);
   bindAll();
 }
 
@@ -556,7 +561,7 @@ function viewMat(){
   const mat=tiers.map(([r,lab,col],i)=>{const ms=S.members.filter(m=>m.role===r);
     return `${i?`<div class="mstep">${'<span class="cn"></span>'.repeat(i===1?2:1)}${i===1?2:1}コインで昇進</div>`:''}<div class="tier t${i}" style="background:${col}"><span class="tl" style="color:${col}">${lab}</span><div class="cards">${((r==='exec'&&S.presExec)||(r==='mgr'&&!S.presExec)?pres:'')+ms.map(miniCard).join('')||'<span class="empty">まだいません</span>'}</div></div>`}).join('');
   const sols=S.sols.map(id=>{const x=SL(id);return `<div class="sc" data-solcard="${id}"><div class="sc-n">${x.name}</div><div>${icons(x.vals,16)}</div><div>${fxTags(x.fx)}${x.boost?`<span class="fx">+${x.boost}</span>`:''}</div></div>`}).join('');
-  return `<button class="backflow" data-flow="1">‹ 進行の画面に戻る</button><section class="matwrap"><h2>プレイシート</h2><p class="hint">手元のプレイシートと同じ並びです。カードをタップすると、くわしい情報と昇進ボタンが出ます。</p>
+  return `<section class="matwrap"><h2>プレイシート</h2><p class="hint">いまの状況を確認する画面です（ここからは先に進めません。下の「進行画面に戻る」で戻ってから「次へ」）。手元のプレイシートと同じ並びです。カードをタップすると、くわしい情報と昇進ボタンが出ます。</p>
   ${presRow()}
   ${orgOK(count('exec'),count('mgr'),count('emp'),S.presExec)?'':`<p class="hint" style="background:#fde8e8;color:#b42318;border-color:#f5b5b5">⚠ ${orgMsg()}（上司1人につき、すぐ下の層の部下は3人まで）</p>`}
   <div class="mat">${mat}</div></section>
@@ -577,6 +582,7 @@ function tryHire(id){
 }
 
 function next(){
+  if(VIEW==='mat' && S.phase!=='setup') return;
   if(S.phase!=='end') snap();
   if(S.phase==='setup'){ if(S.members.length!==2) return; S.phase='play'; S.t=1; S.step=0; S.startDone=false; addLog('ゲーム開始（所持金7）',0); return render(); }
   if(S.phase==='end'){ return confirmBox('はじめからやり直しますか？',()=>{ S=fresh(); render(); }); }
