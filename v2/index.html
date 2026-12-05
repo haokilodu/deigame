@@ -211,7 +211,9 @@ function teamPower(){ return 2 + S.members.reduce((a,m)=>a+powerOf(m),0); }
 function nVals(){ let s=''; for(const m of S.members) for(const v of P(m.id).vals) if(!has(s,v)) s+=v; return s.length; }
 function hasVal(v){ return S.members.some(m=>has(P(m.id).vals,v)); }
 function count(r){ return S.members.filter(m=>m.role===r).length; }
-function orgOK(ex,mg,em,pe){ const mUE=Math.min(mg,3*ex), mR=mg-mUE; if(mR>0 && !pe) return false; const eUM=Math.min(em,3*mg), eR=em-eUM; return ex + mR + eR <= 3; }
+// 上の層の1人につき、すぐ下の層の部下は3人まで（社長はいる層の上司として数える）
+function orgOK(ex,mg,em,pe){ if(!pe) return ex===0 && em<=3*(mg+1); return mg<=3*(ex+1) && em<=3*mg; }
+function orgMsg(){ return '部下が多すぎます。上司1人につき部下3人までです。昇進で上司を増やしてください'; }
 function canAdd(role){ const c={exec:count('exec'),mgr:count('mgr'),emp:count('emp')}; c[role]++; return orgOK(c.exec,c.mgr,c.emp,S.presExec); }
 function canPromote(m){ const c={exec:count('exec'),mgr:count('mgr'),emp:count('emp')}; const to=m.role==='emp'?'mgr':'exec'; c[m.role]--; c[to]++; return orgOK(c.exec,c.mgr,c.emp,S.presExec); }
 
@@ -254,12 +256,7 @@ function applyStartEvents(){
 function removeMember(id){
   const m=S.members.find(x=>x.id===id); if(!m) return;
   S.members=S.members.filter(x=>x.id!==id);
-  // 組織が成り立たなくなったら、上の役職から順に降格して調整
-  while(!orgOK(count('exec'),count('mgr'),count('emp'),S.presExec)){
-    const ex=S.members.find(x=>x.role==='exec'); const mg=S.members.find(x=>x.role==='mgr');
-    if(mg && !orgOK(count('exec'),count('mgr'),count('emp'),S.presExec)){ mg.role='emp'; if(orgOK(count('exec'),count('mgr'),count('emp'),S.presExec)) break; }
-    if(ex){ ex.role='mgr'; } else break;
-  }
+  if(!orgOK(count('exec'),count('mgr'),count('emp'),S.presExec)) setTimeout(()=>toast(orgMsg()),400);
 }
 
 // ---------- 描画 ----------
@@ -413,8 +410,8 @@ function bindAll(){
   document.querySelectorAll('[data-view]').forEach(el=>el.onclick=()=>{VIEW=el.dataset.view;render();window.scrollTo(0,0);});
   document.querySelectorAll('[data-card]').forEach(el=>el.onclick=()=>cardSheet(+el.dataset.card));
   document.querySelectorAll('[data-solcard]').forEach(el=>el.onclick=()=>{const x=SL(+el.dataset.solcard);openSheet(`<div class="sh-top"><h2>${x.name}</h2><button class="x" onclick="closeSheet()">×</button></div><p>${icons(x.vals,30)}　<span class="coin">${x.cost}</span></p><p>${fxTags(x.fx)}${x.boost?`<span class="fx">仕事力+${x.boost}</span>`:''}</p><p class="meta">${x.desc}</p>`);});
-  const pe2=$('#presExec2'); if(pe2) pe2.onchange=e=>{ const v=e.target.checked; if(!v && !orgOK(count('exec'),count('mgr'),count('emp'),false)){ e.target.checked=true; return toast('いまの組織では、社長を管理職の層に戻せません'); } snap(); S.presExec=v; render(); };
-  const pe=$('#presExec'); if(pe) pe.onchange=e=>{ const v=e.target.checked; if(!v && !orgOK(count('exec'),count('mgr'),count('emp'),false)){ e.target.checked=true; return toast('いまの組織では、社長を管理職の層に戻せません'); } snap(); S.presExec=v; render(); };
+  const pe2=$('#presExec2'); if(pe2) pe2.onchange=e=>{ const v=e.target.checked; if(!orgOK(count('exec'),count('mgr'),count('emp'),v)){ e.target.checked=!v; return toast(v?'社長を経営幹部の層に上げると、社員の上司が足りなくなります（管理職1人につき社員3人まで）':'経営幹部がいる、または社員が多いため、社長を管理職の層に戻せません'); } snap(); S.presExec=v; render(); };
+  const pe=$('#presExec'); if(pe) pe.onchange=e=>{ const v=e.target.checked; if(!orgOK(count('exec'),count('mgr'),count('emp'),v)){ e.target.checked=!v; return toast(v?'社長を経営幹部の層に上げると、社員の上司が足りなくなります（管理職1人につき社員3人まで）':'経営幹部がいる、または社員が多いため、社長を管理職の層に戻せません'); } snap(); S.presExec=v; render(); };
   document.querySelectorAll('[data-ev]').forEach(el=>el.onclick=()=>{snap();const k=el.dataset.ev;const i=S.pendingEv.indexOf(k);
     if(i>=0) S.pendingEv.splice(i,1); else if(S.pendingEv.length<2) S.pendingEv.push(k); render();});
 }
@@ -443,7 +440,7 @@ function promote(id){
   const m=S.members.find(x=>x.id===id); if(!m || m.role==='exec') return;
   const st=promoteState(m);
   if(!st.ok) return toast('昇進アイコンが、この人の価値観すべてにそろっていません');
-  if(!st.room) return toast('組織の枠が足りません（上司1人につき部下3人まで）。経営幹部がいない場合は、社長を経営幹部の層に上げてください');
+  if(!st.room) return toast('組織の枠が足りません（上司1人につき部下3人まで）。経営幹部に昇進させるには、先に社長を経営幹部の層に上げてください');
   confirmBox(`${P(m.id).name}さんを${st.to}にしますか？（${st.cost}コイン）`,()=>{snap();pay(st.cost,`昇進：${P(m.id).name}`); m.role=m.role==='emp'?'mgr':'exec'; render();});
 }
 function cardSheet(id){
@@ -464,6 +461,7 @@ function viewMat(){
   const sols=S.sols.map(id=>{const x=SL(id);return `<div class="sc" data-solcard="${id}"><div class="sc-n">${x.name}</div><div>${icons(x.vals,16)}</div><div>${fxTags(x.fx)}${x.boost?`<span class="fx">+${x.boost}</span>`:''}</div></div>`}).join('');
   return `<section class="matwrap"><h2>プレイシート</h2><p class="hint">手元のプレイシートと同じ並びです。カードをタップすると、くわしい情報と昇進ボタンが出ます。</p>
   <label class="meta"><input type="checkbox" id="presExec2" ${S.presExec?'checked':''}> 社長を経営幹部の層に上げる（無料・管理職を部下にできる）</label>
+  ${orgOK(count('exec'),count('mgr'),count('emp'),S.presExec)?'':`<p class="hint" style="background:#fde8e8;color:#b42318;border-color:#f5b5b5">⚠ ${orgMsg()}（上司1人につき、すぐ下の層の部下は3人まで）</p>`}
   <div class="mat">${mat}</div></section>
   <section><h2>実施中のソリューション（${S.sols.length}枚）</h2><div class="sgrid">${sols||'<span class="meta">まだありません</span>'}</div>
   <div class="meta" style="margin-top:8px">採用：${icons(setOf('r'),18)||'なし'}　離職防止：${icons(setOf('s'),18)||'なし'}　昇進：${icons(setOf('p'),18)||'なし'}</div></section>`;
