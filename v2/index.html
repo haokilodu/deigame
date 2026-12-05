@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DE&I経営ゲーム サポートアプリ v2</title>
 <style>
+
 :root{--L:#EF9F26;--K:#3D7CC0;--G:#63B98A;--U:#E25368;--F:#7EC3E8;
 --fx-r:#F4E32B;--fx-s:#F5BCCD;--fx-p:#8ED4F2;
 --bg:#FBF5EC;--card:#FFFFFF;--ink:#332F29;--sub:#655C51;--line:#EADFCE;--accent:#1B6FC2;
@@ -140,10 +141,17 @@ header.slim .hd{gap:6px}
 .hs .cn{width:10px;height:10px;border-radius:50%;background:#F6D33C;border:1.5px solid #E0B520;display:inline-block}
 footer .btn.sub{flex:.55;padding:12px 2px;font-size:.74rem;white-space:nowrap}
 main section:first-child{margin-top:10px}
+
+#hdFull{padding:3px 10px;border-bottom-width:3px}
+#hdFull .hd{gap:6px}
+#hdFull .logo img{width:13px;height:13px}
+#hdFull h1{font-size:.68rem;font-weight:700;color:var(--sub);display:flex;align-items:baseline;gap:4px}
+#hdFull h1 small{display:inline;font-size:.6rem}
+#hdFull #hdrPeriod{font-size:.72rem;padding:1px 9px}
 </style>
 </head>
 <body>
-<header id="hdFull"><div class="hd"><span class="logo" id="logo"></span><h1>DE&I経営ゲーム<small>サポートアプリ v2（12/5ルール）</small></h1><span id="hdrPeriod"></span></div></header>
+<header id="hdFull"><div class="hd"><span class="logo" id="logo"></span><h1>DE&I経営ゲーム<small>v2</small></h1><span id="hdrPeriod"></span></div></header>
 <div class="wrap board-sticky" id="board"><div class="board">
   <div class="stats">
     <div class="stat pw"><b id="sPower">0</b><span>チームの仕事力</span></div>
