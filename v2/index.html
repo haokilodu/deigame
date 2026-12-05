@@ -193,6 +193,8 @@ const KEY = 'deigame_v2_state';
 const DEBT_CAP = 10;
 
 // ---------- 状態 ----------
+// ?reset を付けて開くと、保存データを消してはじめから（そのあと URL から ?reset を外すので、途中の再読み込みでは消えない）
+if(/[?&]reset\b/.test(location.search)){ try{ localStorage.removeItem(KEY); }catch(e){} try{ history.replaceState(null,'',location.pathname+location.hash); }catch(e){} }
 let S = load() || fresh();
 let H = [];
 let VIEW = 'flow';
