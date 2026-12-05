@@ -144,10 +144,10 @@ header.slim .hd{gap:6px}
 #hdrPeriod{font-size:.8rem;padding:2px 9px}
 .hstep{font-weight:900;font-size:.8rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hstats{display:flex;gap:4px}
-.hs{display:inline-flex;align-items:center;gap:2px;background:#FCF8F1;border:1px solid var(--line);border-radius:999px;padding:1px 7px;font-size:.66rem;font-weight:800;color:var(--sub)}
+.hs{white-space:nowrap;display:inline-flex;align-items:center;gap:2px;background:#FCF8F1;border:1px solid var(--line);border-radius:999px;padding:1px 7px;font-size:.66rem;font-weight:800;color:var(--sub)}
 .hs b{font-size:.92rem;color:var(--ink)}.hs.pw{background:var(--grad);color:#fff;border:none}.hs.pw b{color:#fff}.hs.debt b{color:var(--bad)}
 .hstep{min-width:3.6em}
-@media (max-width:360px){header.slim{padding:7px 6px}header.slim .hd{gap:4px}.hstats{gap:3px}.hs{padding:1px 5px}.mper{padding:2px 7px}}
+@media (max-width:360px){.hs.org .lbl{display:none}.hs.org::before{content:'👥';font-size:.7rem}.hstep{min-width:2.6em}header.slim{padding:7px 6px}header.slim .hd{gap:4px}.hstats{gap:3px}.hs{padding:1px 5px}.mper{padding:2px 7px}}
 .hs .cn{width:10px;height:10px;border-radius:50%;background:#F6D33C;border:1.5px solid #E0B520;display:inline-block}
 footer .btn.sub{flex:.55;padding:12px 2px;font-size:.74rem;white-space:nowrap}
 main section:first-child{margin-top:10px}
@@ -170,6 +170,31 @@ main section:first-child{margin-top:10px}
 button.stat{font-family:inherit;color:inherit;cursor:pointer;box-shadow:0 2px 0 var(--line)}button.stat:active{transform:translateY(1px)}
 .stat.org{background:#F2F7FD;border:2px solid #5B8BC6;box-shadow:0 3px 0 #5B8BC6}.stat.org b{color:#2F5F99}.stat.org span{color:#2F5F99;font-weight:900;display:flex;align-items:center;justify-content:center;gap:3px}.stat.org em{font-style:normal;background:#5B8BC6;color:#fff;border-radius:50%;width:13px;height:13px;line-height:13px;font-size:.6rem;display:inline-block}.hs.org{cursor:pointer;background:#F2F7FD;border:1.5px solid #5B8BC6;color:#2F5F99;box-shadow:0 2px 0 #5B8BC6}.hs.org::after{content:'›';margin-left:3px;font-weight:900}
 section.plain{border:none;box-shadow:none;padding:0;margin:0;background:none}
+
+.evchip{display:flex;align-items:center;gap:6px;width:100%;margin:8px 0 0;padding:6px 10px;border:2px solid #9C8AD8;background:#F5F2FD;border-radius:12px;box-shadow:0 2px 0 #9C8AD8;font-family:inherit;cursor:pointer;color:#4B3A8F;text-align:left}
+.evchip b{font-size:.68rem;background:#6B57C2;color:#fff;border-radius:999px;padding:1px 8px;white-space:nowrap;flex:none}
+.evchip span{flex:1;min-width:0;font-size:.8rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evchip em{font-style:normal;background:#6B57C2;color:#fff;border-radius:50%;width:16px;height:16px;line-height:16px;text-align:center;font-size:.7rem;flex:none}
+.hs.evs{cursor:pointer;background:#F5F2FD;border:1.5px solid #9C8AD8;color:#4B3A8F;box-shadow:0 2px 0 #9C8AD8}.hs.evs b{color:#4B3A8F}
+.fx-burst .t{white-space:nowrap;font-size:clamp(1.1rem,5.4vw,1.45rem)}.fx-burst .s{white-space:nowrap}.fx-burst .bx{min-width:0}
+/* ---- feedback ---- */
+.fx-float{position:fixed;z-index:200;pointer-events:none;font-weight:900;font-size:1.15rem;padding:2px 10px;border-radius:999px;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.18);transform:translate(-50%,0);animation:fxUp 1.3s ease-out forwards;white-space:nowrap}
+.fx-float.good{background:#2E9E5B}.fx-float.bad{background:#D64545}.fx-float.pow{background:linear-gradient(90deg,#F29A2E,#E2556A)}
+@keyframes fxUp{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}15%{opacity:1;transform:translate(-50%,-6px) scale(1.15)}30%{transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(-50%,-46px)}}
+.fx-pulse{animation:fxPulse .5s ease-out}
+@keyframes fxPulse{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}
+.fx-burst{position:fixed;left:50%;top:38%;z-index:210;pointer-events:none;transform:translate(-50%,-50%);text-align:center;animation:fxBurst 1.7s ease-out forwards}
+.fx-burst .bx{background:#fff;border-radius:22px;padding:16px 26px;box-shadow:0 10px 34px rgba(80,40,10,.28);border:3px solid #F2B35C;min-width:200px}
+.fx-burst.bad .bx{border-color:#E28A8A}
+.fx-burst .em{font-size:2.4rem;line-height:1}
+.fx-burst .t{font-size:1.45rem;font-weight:900;background:linear-gradient(90deg,#F29A2E,#E2556A);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:4px}
+.fx-burst.bad .t{background:none;color:#C23B3B}
+.fx-burst .s{font-size:.85rem;font-weight:800;color:var(--sub);margin-top:2px}
+@keyframes fxBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}24%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(.96)}}
+.fx-conf{position:fixed;z-index:205;pointer-events:none;width:9px;height:14px;border-radius:2px;top:-20px;animation:fxFall linear forwards}
+@keyframes fxFall{to{transform:translate(var(--dx),105vh) rotate(var(--rot));opacity:.9}}
+@media (prefers-reduced-motion:reduce){.fx-float,.fx-burst,.fx-conf,.fx-pulse{animation-duration:.01s!important}}
+#btnBack.off{opacity:.45}
 </style>
 </head>
 <body>
@@ -181,11 +206,12 @@ section.plain{border:none;box-shadow:none;padding:0;margin:0;background:none}
     <div class="stat debt"><b id="sDebt">0</b><span>借金</span></div>
     <button class="stat org" id="sOrg" aria-label="いまの組織を見る"><b id="sHead">0</b><span>組織を見る<em>›</em></span></button>
   </div>
+  <button class="evchip" id="evChip"></button>
   <div class="steps" id="steps"></div>
 </div></div>
 <header class="slim" id="hdSlim"><div class="hd">
   <span id="mPeriod" class="mper"></span><span id="hdrStep" class="hstep"></span>
-  <span class="hstats"><span class="hs pw">力<b id="mPower">0</b></span><span class="hs"><i class="cn"></i><b id="mCoins">0</b></span><span class="hs debt">借<b id="mDebt">0</b></span><span class="hs org" id="mOrg" role="button">組織<b id="mHead">0</b></span></span>
+  <span class="hstats"><span class="hs pw">力<b id="mPower">0</b></span><span class="hs"><i class="cn"></i><b id="mCoins">0</b></span><span class="hs debt">借<b id="mDebt">0</b></span><span class="hs evs" id="mEv" role="button"></span><span class="hs org" id="mOrg" role="button"><span class="lbl">組織</span><b id="mHead">0</b></span></span>
 </div></header>
 <main id="main"></main>
 <footer><div class="in">
@@ -207,12 +233,13 @@ const DEBT_CAP = 10;
 
 // ---------- 状態 ----------
 // ?reset を付けて開くと、保存データを消してはじめから（そのあと URL から ?reset を外すので、途中の再読み込みでは消えない）
-if(/[?&]reset\b/.test(location.search)){ try{ localStorage.removeItem(KEY); }catch(e){} try{ history.replaceState(null,'',location.pathname+location.hash); }catch(e){} }
+if(/[?&]reset\b/.test(location.search)){ try{ localStorage.removeItem(KEY); localStorage.removeItem(KEY+'_h'); }catch(e){} try{ history.replaceState(null,'',location.pathname+location.hash); }catch(e){} }
 let S = load() || fresh();
-let H = [];
+let H = (()=>{ try{ return JSON.parse(localStorage.getItem(KEY+'_h')||'[]'); }catch(e){ return []; } })();
+function saveH(){ try{ localStorage.setItem(KEY+'_h', JSON.stringify(H.slice(-40))); }catch(e){} }
 let VIEW = 'flow';
-function snap(){ H.push(JSON.stringify(S)); if(H.length>80) H.shift(); }
-function back(){ if(!H.length) return toast('これ以上は戻れません'); S=JSON.parse(H.pop()); closeSheet(); render(); }
+function snap(){ H.push(JSON.stringify(S)); if(H.length>40) H.shift(); saveH(); }
+function back(){ LAST=null; if(!H.length) return toast('これ以上は戻れません'); S=JSON.parse(H.pop()); saveH(); closeSheet(); render(); }
 function fresh(){ return {phase:'setup', t:1, step:0, coins:7, debt:0, members:[], presExec:false, sols:[], bought:[],
   events:{}, pendingEv:[], tried:[], revealed:[], log:[], incomeDone:false, salaryDone:false, turnover:null, freeUsed:false, startDone:false, bankrupt:false}; }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -292,6 +319,9 @@ function roleTag(r){ return `<span class="role ${r}">${{exec:'経営幹部',mgr:
 
 function render(){
   save();
+  $('#btnBack').classList.toggle('off', !H.length);
+  setTimeout(evChipUpdate,0);
+  requestAnimationFrame(fxStats);
   $('#sCoins').textContent=S.coins; $('#sDebt').textContent=S.debt; $('#sPower').textContent=teamPower(); $('#sHead').textContent=S.members.length;
   $('#hdrPeriod').textContent = S.phase==='play' ? `第${S.t}期` : S.phase==='event' ? `第${S.t}期おわり` : S.phase==='end' ? '結果' : 'はじめる';
   const isMat = VIEW==='mat' && S.phase!=='setup';
@@ -306,7 +336,7 @@ function render(){
   const m=$('#main');
   if(S.phase!=='setup' && VIEW==='mat') m.innerHTML=viewMat();
   else if(S.phase==='setup') m.innerHTML=viewSetup();
-  else if(S.phase==='play') m.innerHTML=viewEvBanner()+[viewIncome,viewSols,viewTurnover,viewHire,viewSalary][S.step]();
+  else if(S.phase==='play') m.innerHTML=[viewIncome,viewSols,viewTurnover,viewHire,viewSalary][S.step]();
   else if(S.phase==='event') m.innerHTML=viewEventPick();
   else m.innerHTML=viewEnd();
   const nb=$('#btnNext');
@@ -322,6 +352,12 @@ function viewSetup(){
    <div class="main"><div class="ttl"><span class="nm">${p.name}</span><span class="rom">${p.rom}</span></div><div class="meta">${icons(p.vals)}</div><div class="meta">仕事力 ${p.power} ${dots(p.power)}</div></div></div>`}).join('')}</div></section>`;
 }
 
+function evSheet(){ const ev=curEv(); openSheet(`<div class="sh-top"><h2>第${S.t}期のイベント</h2><button class="x" onclick="closeSheet()">×</button></div>${ev.map(k=>{const e=EVS.find(x=>x.key===k);return `<div class="ev"><div class="ttl">${e.title}</div><div class="eff">${e.effect}</div></div>`}).join('')}
+  <p class="hint" style="margin-top:10px">コインの増減や引き抜きは「①収入」で自動で反映します。採用コスト・離職判定・給料にも自動で反映します。</p><button class="btn" onclick="closeSheet()" style="width:100%;margin-top:6px">OK</button>`); S.evSeen=S.t; save(); }
+function evChipUpdate(){ const ev=S.phase==='play'?curEv():[]; const titles=ev.map(k=>EVS.find(x=>x.key===k).title);
+  const c=$('#evChip'); c.style.display=ev.length?'':'none'; c.innerHTML=ev.length?`<b>この期のイベント</b><span>${titles.join('・')}</span><em>›</em>`:'';
+  const m=$('#mEv'); if(m){ m.style.display=ev.length?'':'none'; m.innerHTML=`⚡<b>${ev.length}</b>`; }
+  if(ev.length && S.evSeen!==S.t && S.step===0 && !$('#modal').classList.contains('on')) setTimeout(evSheet,250); }
 function viewEvBanner(){
   const ev=curEv(); if(!ev.length) return '';
   return `<section><h2>この期のイベント</h2>${ev.map(k=>{const e=EVS.find(x=>x.key===k);return `<div class="ev"><div class="ttl">${e.title}</div><div class="eff">${e.effect}</div></div>`}).join('')}
@@ -422,6 +458,31 @@ function viewEnd(){
   <table class="tbl"><tr><td>人財</td><td>${S.members.length}人</td></tr><tr><td>価値観の種類</td><td>${nVals()}種類</td></tr><tr><td>実施したソリューション</td><td>${S.sols.length}枚</td></tr><tr><td>残りのコイン</td><td>${S.coins}</td></tr></table></section>`+viewOrg();
 }
 
+
+// ---------- フィードバック演出 ----------
+let LAST=null, FX_ON=true;
+function statNow(){ return {pow:teamPower(), coin:S.coins, debt:S.debt, head:S.members.length}; }
+function fxFloat(el, txt, kind){ if(!el) return; const r=el.getBoundingClientRect(); if(!r.width) return;
+  const d=document.createElement('div'); d.className='fx-float '+kind; d.textContent=txt; d.style.left=(r.left+r.width/2)+'px'; d.style.top=Math.max(4,r.top-6)+'px';
+  document.body.appendChild(d); setTimeout(()=>d.remove(),1400); el.classList.remove('fx-pulse'); void el.offsetWidth; el.classList.add('fx-pulse'); }
+function fxStats(){ const now=statNow(); if(!LAST||!FX_ON||S.phase==='setup'){ LAST=now; return; }
+  const mat=VIEW==='mat';
+  const tgt={pow:mat?'#mPower':'#sPower', coin:mat?'#mCoins':'#sCoins', debt:mat?'#mDebt':'#sDebt', head:mat?'#mOrg':'#sOrg'};
+  const lab={pow:'仕事力',coin:'',debt:'借金',head:'人'};
+  let i=0;
+  for(const k of ['pow','coin','debt','head']){ const dlt=now[k]-LAST[k]; if(!dlt) continue;
+    const el=$(tgt[k]); const host=mat?el:(el&&el.closest('.stat'))||el;
+    const good = k==='debt' ? dlt<0 : dlt>0;
+    setTimeout(()=>fxFloat(host, (dlt>0?'+':'−')+Math.abs(dlt)+(k==='coin'?'コイン':k==='head'?'人':''), k==='pow'&&dlt>0?'pow':good?'good':'bad'), i++*120); }
+  LAST=now; }
+function fxBurst(em, t, sub, bad){ if(!FX_ON) return; document.querySelectorAll('.fx-burst').forEach(e=>e.remove());
+  const d=document.createElement('div'); d.className='fx-burst'+(bad?' bad':''); d.innerHTML=`<div class="bx"><div class="em">${em}</div><div class="t">${t}</div>${sub?`<div class="s">${sub}</div>`:''}</div>`;
+  document.body.appendChild(d); setTimeout(()=>d.remove(),1800); if(!bad) fxConfetti(bad?0:26); }
+function fxConfetti(n){ const cols=['#F29A2E','#E2556A','#5B8BC6','#4CAF7A','#F6D33C','#8AC6EC'];
+  for(let i=0;i<n;i++){ const c=document.createElement('div'); c.className='fx-conf'; c.style.left=(Math.random()*100)+'vw'; c.style.background=cols[i%cols.length];
+    c.style.setProperty('--dx',(Math.random()*120-60)+'px'); c.style.setProperty('--rot',(Math.random()*720-360)+'deg'); c.style.animationDuration=(1.4+Math.random()*1.2)+'s'; c.style.animationDelay=(Math.random()*.25)+'s';
+    document.body.appendChild(c); setTimeout(()=>c.remove(),3000); } }
+
 // ---------- 操作 ----------
 function bindAll(){
   document.querySelectorAll('[data-setup]').forEach(el=>el.onclick=()=>{snap();const id=+el.dataset.setup;const i=S.members.findIndex(m=>m.id===id);
@@ -430,7 +491,7 @@ function bindAll(){
   document.querySelectorAll('[data-sol]').forEach(el=>el.onclick=()=>{const id=+el.dataset.sol,s=SL(id);
     if(S.bought.includes(id)){ snap(); S.bought=S.bought.filter(x=>x!==id); S.sols=S.sols.filter(x=>x!==id); S.coins+=s.cost; addLog(`取り消し：${s.name}`, s.cost); const k=Math.min(S.debt, s.cost, Math.max(S.coins,0)); if(k && S.log.some(l=>l.txt===`実施：${s.name}`&&l.t===S.t) ){ const back=S.log.findIndex(l=>l.txt===`実施：${s.name}`&&l.t===S.t); const nx=S.log[back-1]; if(nx&&nx.txt==='足りない分を借金'){ const r=Math.min(k,nx.dd); S.coins-=r; S.debt-=r; addLog('取り消した分の借金を返す',-r,-r);} } render(); return; }
     if(S.sols.includes(id)) return toast('前の期に実施したソリューションです');
-    confirmBox(`${s.name} を実施しますか？（${s.cost}コイン）`,()=>{ snap(); S.sols.push(id); S.bought.push(id); pay(s.cost,`実施：${s.name}`); render(); });});
+    confirmBox(`${s.name} を実施しますか？（${s.cost}コイン）`,()=>{ snap(); const before=teamPower(); S.sols.push(id); S.bought.push(id); pay(s.cost,`実施：${s.name}`); render(); const up=teamPower()-before; fxBurst('✨','ソリューション実施！',s.name+(up?`（仕事力 +${up}）`:'')); });});
   document.querySelectorAll('[data-act]').forEach(el=>el.onclick=()=>act(el.dataset.act));
   document.querySelectorAll('[data-leave]').forEach(el=>el.onclick=()=>{snap();const [i,id]=el.dataset.leave.split(':').map(Number);const h=S.turnover.hits[i];
     removeMember(id); addLog(`${P(id).name}さんが離職（${h.vals.map(v=>VN[v]).join('・')}）`,0); h.who=id; h.done=true; render();});
@@ -449,8 +510,8 @@ function bindAll(){
 
 function act(a){
   if(['income','salary','roll'].includes(a)) snap();
-  if(a==='income'){ gain(Math.floor(teamPower()/2),`第${S.t}期の収入`); S.incomeDone=true; }
-  if(a==='salary'){ pay(salaryAmt(),`第${S.t}期の給料`); S.salaryDone=true; }
+  if(a==='income'){ const g=Math.floor(teamPower()/2); gain(g,`第${S.t}期の収入`); S.incomeDone=true; setTimeout(()=>fxBurst('💰',`収入 +${g}コイン`,`チームの仕事力 ${teamPower()}`),60); }
+  if(a==='salary'){ const n=salaryAmt(); pay(n,`第${S.t}期の給料`); S.salaryDone=true; setTimeout(()=>fxBurst('🧾',`給料 −${n}コイン`,S.debt?`借金 ${S.debt}`:'みんなに支払いました',true),60); }
   if(a==='borrow') return borrow();
   if(a==='repay') return repay();
   if(a==='roll') rollAll(null);
@@ -464,6 +525,7 @@ function rollAll(given){
   for(const d of dice){ const vs=d===1?one.split('').filter(Boolean):[DICE[d]]; if(!vs.length) continue;
     const open=vs.filter(v=>!has(pr,v)); hits.push(open.length?{vals:open,done:false}:{vals:vs,safe:true,done:true}); }
   S.turnover={dice,hits}; S.diceBuf=[];
+  setTimeout(()=>{ const bad=hits.some(h=>!h.safe); if(!hits.length||!bad) fxBurst('🛡️','離職なし！',hits.length?'離職防止で守られました':'サイコロ：'+dice.join('・')); else fxBurst('🎲','離職が発生…','やめる人を選んでください',true); },80);
 }
 
 function promoteState(m){ const p=P(m.id), pm=promoSet(); const ok=[...p.vals].every(v=>has(pm,v)); const room=m.role!=='exec' && canPromote(m); return {ok, room, cost:m.role==='emp'?1:2, to:m.role==='emp'?'管理職':'経営幹部'}; }
@@ -473,7 +535,7 @@ function promote(id){
   if(!st.ok) return toast('昇進アイコンが、この人の価値観すべてにそろっていません');
   if(!st.room) return toast(m.role==='emp'?(S.presExec?'管理職の枠が足りません（経営幹部の層の1人につき管理職3人まで）':'管理職に昇進させるには、先に社長を経営幹部の層に上げてください'):'組織の枠が足りません（上司1人につき部下3人まで）');
   const up=false, fm=promoFromMenu; promoFromMenu=false;
-  confirmBox(`${P(m.id).name}さんを${st.to}にしますか？（${st.cost}コイン）${up?'<br><span class="meta">管理職の上司として、社長が経営幹部の層に上がります</span>':''}`,()=>{snap();pay(st.cost,`昇進：${P(m.id).name}`); if(up) S.presExec=true; m.role=m.role==='emp'?'mgr':'exec'; render(); if(fm) menu();});
+  confirmBox(`${P(m.id).name}さんを${st.to}にしますか？（${st.cost}コイン）${up?'<br><span class="meta">管理職の上司として、社長が経営幹部の層に上がります</span>':''}`,()=>{snap();pay(st.cost,`昇進：${P(m.id).name}`); if(up) S.presExec=true; m.role=m.role==='emp'?'mgr':'exec'; render(); if(fm) menu(); fxBurst('🎖️','昇進！',`${P(m.id).name}さんが${st.to}に`);});
 }
 function cardSheet(id){
   const m=S.members.find(x=>x.id===id), p=P(id), b=boostOf(m);
@@ -505,7 +567,7 @@ function tryHire(id){
     snap();
     if(cost===0){ S.freeUsed=true; addLog(`採用チャレンジ：${p.name}（元社員の出戻りで無料）`,0); } else pay(cost,`採用チャレンジ：${p.name}`);
     const r=recruitSet(); const ok=[...p.vals].every(v=>has(r,v));
-    if(ok){ S.members.push({id,role:'emp'}); openSheet(`<h2 style="margin-top:0" class="safe">採用成功！</h2><p><b>${p.name}</b>さんが仲間になりました。</p><p>${icons(p.vals,28)}　仕事力 ${p.power}</p><button class="btn" onclick="closeSheet()">OK</button>`); }
+    if(ok){ S.members.push({id,role:'emp'}); fxConfetti(40); openSheet(`<h2 style="margin-top:0" class="safe">採用成功！</h2><p><b>${p.name}</b>さんが仲間になりました。</p><p>${icons(p.vals,28)}　仕事力 ${p.power}</p><button class="btn" onclick="closeSheet()">OK</button>`); }
     else { if(!S.revealed.includes(id)) S.revealed.push(id); const miss=[...p.vals].filter(v=>!has(r,v)); openSheet(`<h2 style="margin-top:0" class="hit">採用失敗…</h2><p><b>${p.name}</b>さんの価値観は ${icons(p.vals,28)} でした。</p><p class="hint">足りなかった「採用」：${icons(miss.join(''),22)}</p><button class="btn" onclick="closeSheet()">OK</button>`); }
     render();
   });
@@ -520,14 +582,14 @@ function next(){
   if(S.step===0){ if(!S.incomeDone){ H.pop(); return toast('先に収入を受け取ってください'); } }
   if(S.step===2){ if(!S.turnover){ H.pop(); return toast('先に離職の判定をしてください'); } if(S.turnover.hits.some(h=>!h.done && S.members.some(m=>h.vals.some(v=>has(P(m.id).vals,v))))){ H.pop(); return toast('やめる人を選んでください'); } }
   if(S.step===4){ if(!S.salaryDone){ H.pop(); return toast('先に給料を払ってください'); }
-    if(S.t===5){ return confirmBox('ゲームを終了しますか？',()=>{ if(S.debt>0 && S.coins>=S.debt){ const k=S.debt; S.coins-=k; S.debt=0; addLog('最後に借金を返済',-k,-k); } S.bankrupt=(S.debt>0||S.coins<0); S.phase='end'; render(); }); }
+    if(S.t===5){ return confirmBox('ゲームを終了しますか？',()=>{ if(S.debt>0 && S.coins>=S.debt){ const k=S.debt; S.coins-=k; S.debt=0; addLog('最後に借金を返済',-k,-k); } S.bankrupt=(S.debt>0||S.coins<0); S.phase='end'; render(); setTimeout(()=>{ if(S.bankrupt) fxBurst('💸','破産…','借金が残りました',true); else { fxBurst('🏆',`スコア ${teamPower()}`,'おつかれさまでした！'); setTimeout(()=>fxConfetti(50),500); } },100); }); }
     S.phase='event'; S.incomeDone=false; S.salaryDone=false; S.turnover=null; S.bought=[]; S.freeUsed=false; return render(); }
   S.step++; render();
 }
 
 // ---------- UI部品 ----------
 function openSheet(h){ $('#sheet').innerHTML=h; $('#modal').classList.add('on'); }
-function closeSheet(){ $('#modal').classList.remove('on'); }
+function closeSheet(){ $('#modal').classList.remove('on'); setTimeout(()=>{ if(typeof evChipUpdate==='function') evChipUpdate(); },0); }
 $('#modal').onclick=e=>{ if(e.target.id==='modal') closeSheet(); };
 function confirmBox(msg, ok){ openSheet(`<p style="font-size:16px;font-weight:700">${msg}</p><div class="row"><button class="btn" id="cOK">はい</button><button class="btn sub" onclick="closeSheet()">いいえ</button></div>`); $('#cOK').onclick=()=>{closeSheet();ok();}; }
 function toast(msg){ openSheet(`<p style="white-space:pre-line">${msg}</p><button class="btn" onclick="closeSheet()">OK</button>`); }
@@ -576,10 +638,18 @@ function menu(){
     $('#adjOK').onclick=()=>{const n=parseInt($('#adjN').value,10); if(!n) return menu(); snap(); const w=$('#adjW').value||'手入力'; if(n>0) gain(n,w); else pay(-n,w); render(); menu();}; };
   if($('#mBorrow')) $('#mBorrow').onclick=borrow;
   if($('#mRepay')) $('#mRepay').onclick=repay;
-  if($('#mReset')) $('#mReset').onclick=()=>confirmBox('はじめからやり直しますか？（記録は消えます）',()=>{S=fresh();H=[];render();});
+  if($('#mReset')) $('#mReset').onclick=()=>confirmBox('はじめからやり直しますか？（記録は消えます）',()=>{S=fresh();H=[];saveH();LAST=null;render();});
 }
 function orgSheet(){ openSheet(`<div class="sh-top"><h2>いまの組織</h2><button class="x" onclick="closeSheet()">×</button></div>`+viewOrg().replace('<section><h2>いまの組織</h2>','<section class="plain">')); document.querySelectorAll('#sheet [data-pres]').forEach(el=>el.onclick=()=>{ if(setPres(el.dataset.pres==='1')) orgSheet(); }); }
-$('#sOrg').onclick=orgSheet; $('#mOrg').onclick=orgSheet;
+$('#sOrg').onclick=orgSheet; $('#evChip').onclick=evSheet; $('#mEv').onclick=evSheet; $('#mOrg').onclick=orgSheet;
+// スマホ・ブラウザの「戻る」でも、ひとつ前に戻る（ポップアップが開いていれば閉じる）
+try{ history.pushState({deigame:1},''); }catch(e){}
+window.addEventListener('popstate',()=>{
+  if($('#modal').classList.contains('on')){ closeSheet(); }
+  else if(H.length){ back(); }
+  else { return; }  // 戻せるものがなければ、ふつうにページを戻る
+  try{ history.pushState({deigame:1},''); }catch(e){}
+});
 $('#btnNext').onclick=next; $('#btnMenu').onclick=menu; $('#btnBack').onclick=back;
 $('#btnView').onclick=()=>{VIEW=VIEW==='mat'?'flow':'mat';render();window.scrollTo(0,0);};
 $('#logo').innerHTML='LKGUF'.split('').map(v=>`<img src="${ICON[v]}" alt="${VN[v]}">`).join('');
