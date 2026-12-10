@@ -71,7 +71,7 @@ section h2 .tag{font-size:.75rem;background:var(--grad);color:#fff;border-radius
 .dots{display:inline-flex;gap:3px;vertical-align:middle}.dots i{width:11px;height:11px;border-radius:50%;background:#E9E1D3;display:inline-block}.dots i.on{background:var(--accent)}
 .role{font-size:.66rem;border-radius:999px;padding:1px 8px;color:#fff;font-weight:800;vertical-align:middle}
 .role.exec{background:#E0605E}.role.mgr{background:#3D5A80}.role.emp{background:#E0A82E}.role.pres{background:var(--ink)}
-input[type=search],input[type=number]{width:100%;padding:11px 12px;border-radius:14px;border:2px solid var(--line);font-size:.95rem;background:#fff}
+input[type=search],input[type=number]{width:100%;padding:11px 12px;border-radius:14px;border:2px solid var(--line);font-size:16px;background:#fff;-webkit-appearance:none;appearance:none}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .chip{border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:800;background:#fff;cursor:pointer;box-shadow:0 2px 0 var(--line)}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -378,14 +378,18 @@ function viewIncome(){
 }
 
 let solFilter='', solQ='';
-function viewSols(){
+const escA=t=>String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function solListHTML(){
   const q=solQ.trim(); const list=SOL.filter(s=>(!solFilter || has(s.vals,solFilter)) && (!q || s.name.includes(q) || (s.desc||'').includes(q)));
+  return `${list.length?'':'<p class="hint">見つかりません</p>'}${list.map(s=>{const own=S.sols.includes(s.id), now=S.bought.includes(s.id);return `<div class="item ${own?'sel':''} ${own&&!now?'dim':''}" data-sol="${s.id}">
+   <div class="main"><div class="ttl">${s.name}</div><div class="meta">${fxTags(s.fx)}${s.boost?`<span class="fx">仕事力+${s.boost}</span>`:''}</div><div class="meta">${s.desc}</div></div>
+   <div style="text-align:right">${icons(s.vals)}<div><span class="coin">${s.cost}</span></div>${own?`<div class="meta">${now?'この期に実施':'実施ずみ'}</div>`:''}</div></div>`}).join('')}`;
+}
+function viewSols(){
   return `<section><h2><span class="tag">②</span>ソリューション</h2><p class="hint">山札から5枚引き、実施するカードをタップ。コインは自動で引かれます。この期に実施したものは、もう一度タップで取り消せます。</p>
   <div class="chips"><span class="chip ${solFilter?'':'on'}" data-sf="">すべて</span>${'LKGUF'.split('').map(v=>`<span class="chip ${solFilter===v?'on':''}" data-sf="${v}">${VN[v]}</span>`).join('')}</div>
-  <input type="search" id="solQ" placeholder="ソリューション名で探す" value="${solQ}" style="margin:8px 0">
-  <div class="list">${list.length?'':'<p class="hint">見つかりません</p>'}${list.map(s=>{const own=S.sols.includes(s.id), now=S.bought.includes(s.id);return `<div class="item ${own?'sel':''} ${own&&!now?'dim':''}" data-sol="${s.id}">
-   <div class="main"><div class="ttl">${s.name}</div><div class="meta">${fxTags(s.fx)}${s.boost?`<span class="fx">仕事力+${s.boost}</span>`:''}</div><div class="meta">${s.desc}</div></div>
-   <div style="text-align:right">${icons(s.vals)}<div><span class="coin">${s.cost}</span></div>${own?`<div class="meta">${now?'この期に実施':'実施ずみ'}</div>`:''}</div></div>`}).join('')}</div></section>`;
+  <input type="search" id="solQ" placeholder="ソリューション名で探す" value="${escA(solQ)}" style="margin:8px 0" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+  <div class="list" id="solList">${solListHTML()}</div></section>`;
 }
 
 function oneVals(){ return (evOn('infection')||evOn('sidejob')?'K':'')+(evOn('ai')?'F':'')+(evOn('conflict')?'G':'')+(evOn('care')?'L':''); }
@@ -423,16 +427,20 @@ function promoSection(tag){ const pm=promoSet();
     return `<div class="item"><div class="main"><div class="ttl">${roleTag(m.role)} <span class="nm">${p.name}</span></div><div class="meta">${icons(p.vals,18)} ${!ok?'昇進アイコンが足りない':!room?(m.role==='emp'&&!S.presExec?'先に社長を経営幹部の層へ':'上司の枠が不足'):''}</div></div><button class="btn sm" ${ok&&room?'':'disabled'} data-promo="${m.id}">${m.role==='emp'?'管理職に':'経営幹部に'}（${cost}）</button></div>`}).join('')||'<p class="hint">昇進できる人はいません。</p>'}</div></section>`; }
 let hireQ='';
 function hireCost(){ if(evOn('rehire') && S.members.length<=4 && !S.freeUsed) return 0; if(evOn('hiring') && !has(setOf('r'),'U')) return 2; return 1; }
+const nrm=t=>String(t).replace(/[\s　・]/g,'').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+function hireListHTML(){
+  const q=hireQ.trim();
+  const list=PPL.filter(p=>!S.members.some(m=>m.id===p.id) && (!q || [p.name,p.kana||'',p.rom||''].some(t=>nrm(t).includes(nrm(q)))));
+  return `${q&&!list.length?'<p class="hint">見つかりません</p>':''}${list.slice(0,q?50:12).map(p=>{const rev=S.revealed.includes(p.id);return `<div class="item" data-hire="${p.id}"><div class="main"><div class="ttl"><span class="nm">${p.name}</span><span class="rom">${p.rom}</span></div><div class="meta">仕事力 ${p.power} ${dots(p.power)}</div><div class="meta">${p.intro}</div>${rev?`<div class="meta">前回失敗：${icons(p.vals,18)}</div>`:''}</div></div>`}).join('')}
+  ${!q?`<p class="hint">名前を入れると、ほかの人も探せます。</p>`:''}`;
+}
 function viewHire(){
   const r=recruitSet(), pm=promoSet();
-  const q=hireQ.trim();
-  const list=PPL.filter(p=>!S.members.some(m=>m.id===p.id) && (!q || p.name.includes(q) || (p.kana||'').includes(q)));
   return promoSection(true)+`
   <section><h2><span class="tag">④</span>採用</h2><p class="hint">場から選んだ人財の名前をタップ。価値観はわからないまま採用に挑戦します（1回${hireCost()}コイン、失敗しても戻りません）。その人の価値観すべてに「採用」がそろっていれば成功です。</p>
   <div class="meta">いまの採用：${r?icons(r):'なし'}</div>
-  <input type="search" id="hireQ" placeholder="名前で探す" value="${hireQ}">
-  <div class="list" style="margin-top:8px">${list.slice(0,q?50:12).map(p=>{const rev=S.revealed.includes(p.id);return `<div class="item" data-hire="${p.id}"><div class="main"><div class="ttl"><span class="nm">${p.name}</span><span class="rom">${p.rom}</span></div><div class="meta">仕事力 ${p.power} ${dots(p.power)}</div><div class="meta">${p.intro}</div>${rev?`<div class="meta">前回失敗：${icons(p.vals,18)}</div>`:''}</div></div>`}).join('')}
-  ${!q?`<p class="hint">名前を入れると、ほかの人も探せます。</p>`:''}</div></section>`;
+  <input type="search" id="hireQ" placeholder="名前で探す（ひらがな・ローマ字でも）" value="${escA(hireQ)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+  <div class="list" id="hireList" style="margin-top:8px">${hireListHTML()}</div></section>`;
 }
 
 function salaryAmt(){ let n=S.members.length+1; if(evOn('resource') && S.members.length>=5 && !hasVal('G')) n+=2; return n; }
@@ -491,10 +499,23 @@ function fxConfetti(n){ return; // 紙吹雪は使わない
     document.body.appendChild(c); setTimeout(()=>c.remove(),3000); } }
 
 // ---------- 操作 ----------
+// 検索欄：入力欄そのものは作り直さず、下の一覧だけ更新する（スマホの日本語入力・キーボードが途切れないように）
+function bindSearch(sel, set, listSel, html){
+  const inp=$(sel); if(!inp || inp.dataset.bound) return; inp.dataset.bound='1';
+  let composing=false;
+  const upd=()=>{ set(inp.value); const l=$(listSel); if(l){ l.innerHTML=html(); bindItems(); } };
+  inp.addEventListener('compositionstart',()=>composing=true);
+  inp.addEventListener('compositionend',()=>{ composing=false; upd(); });
+  inp.addEventListener('input',e=>{ if(composing||e.isComposing) return; upd(); });
+  inp.addEventListener('keydown',e=>{ if(e.key==='Enter' && !e.isComposing) inp.blur(); });
+}
 function bindAll(){
   document.querySelectorAll('[data-setup]').forEach(el=>el.onclick=()=>{snap();const id=+el.dataset.setup;const i=S.members.findIndex(m=>m.id===id);
     if(i>=0) S.members.splice(i,1); else if(S.members.length<2) S.members.push({id,role:'emp'}); render();});
   document.querySelectorAll('[data-sf]').forEach(el=>el.onclick=()=>{solFilter=el.dataset.sf;render();});
+  bindItems();
+}
+function bindItems(){
   document.querySelectorAll('[data-sol]').forEach(el=>el.onclick=()=>{const id=+el.dataset.sol,s=SL(id);
     if(S.bought.includes(id)){ snap(); S.bought=S.bought.filter(x=>x!==id); S.sols=S.sols.filter(x=>x!==id); S.coins+=s.cost; addLog(`取り消し：${s.name}`, s.cost); const k=Math.min(S.debt, s.cost, Math.max(S.coins,0)); if(k && S.log.some(l=>l.txt===`実施：${s.name}`&&l.t===S.t) ){ const back=S.log.findIndex(l=>l.txt===`実施：${s.name}`&&l.t===S.t); const nx=S.log[back-1]; if(nx&&nx.txt==='足りない分を借金'){ const r=Math.min(k,nx.dd); S.coins-=r; S.debt-=r; addLog('取り消した分の借金を返す',-r,-r);} } render(); return; }
     if(S.sols.includes(id)) return toast('前の期に実施したソリューションです');
@@ -503,8 +524,8 @@ function bindAll(){
   document.querySelectorAll('[data-leave]').forEach(el=>el.onclick=()=>{snap();const [i,id]=el.dataset.leave.split(':').map(Number);const h=S.turnover.hits[i];
     removeMember(id); addLog(`${P(id).name}さんが離職（${h.vals.map(v=>VN[v]).join('・')}）`,0); h.who=id; h.done=true; render();});
   document.querySelectorAll('[data-die]').forEach(el=>el.onclick=()=>{snap();const d=+el.dataset.die;S.diceBuf=(S.diceBuf||[]).concat(d);if(S.diceBuf.length>=(dbl()?2:1)) rollAll(S.diceBuf); render();});
-  const sq=$('#solQ'); if(sq) sq.oninput=e=>{solQ=e.target.value; const pos=e.target.selectionStart; render(); const n=$('#solQ'); n.focus(); n.setSelectionRange(pos,pos);};
-  const hq=$('#hireQ'); if(hq) hq.oninput=e=>{hireQ=e.target.value; const pos=e.target.selectionStart; render(); const n=$('#hireQ'); n.focus(); n.setSelectionRange(pos,pos);};
+  bindSearch('#solQ', v=>solQ=v, '#solList', solListHTML);
+  bindSearch('#hireQ', v=>hireQ=v, '#hireList', hireListHTML);
   document.querySelectorAll('[data-hire]').forEach(el=>el.onclick=()=>tryHire(+el.dataset.hire));
   document.querySelectorAll('[data-promo]').forEach(el=>el.onclick=()=>promote(+el.dataset.promo));
   document.querySelectorAll('main [data-pres]').forEach(el=>el.onclick=()=>setPres(el.dataset.pres==='1'));
