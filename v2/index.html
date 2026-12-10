@@ -430,7 +430,8 @@ function hireCost(){ if(evOn('rehire') && S.members.length<=4 && !S.freeUsed) re
 const nrm=t=>String(t).replace(/[\s　・]/g,'').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
 function hireListHTML(){
   const q=hireQ.trim();
-  const list=PPL.filter(p=>!S.members.some(m=>m.id===p.id) && (!q || [p.name,p.kana||'',p.rom||''].some(t=>nrm(t).includes(nrm(q)))));
+  let qq=nrm(q); if(/[ぁ-ん]/.test(qq)) qq=qq.replace(/[a-z]+$/,'');  // 変換中の「たなk」は「たな」で探す
+  const list=PPL.filter(p=>!S.members.some(m=>m.id===p.id) && (!q || [p.name,p.kana||'',p.rom||''].some(t=>nrm(t).includes(qq))));
   return `${q&&!list.length?'<p class="hint">見つかりません</p>':''}${list.slice(0,q?50:12).map(p=>{const rev=S.revealed.includes(p.id);return `<div class="item" data-hire="${p.id}"><div class="main"><div class="ttl"><span class="nm">${p.name}</span><span class="rom">${p.rom}</span></div><div class="meta">仕事力 ${p.power} ${dots(p.power)}</div><div class="meta">${p.intro}</div>${rev?`<div class="meta">前回失敗：${icons(p.vals,18)}</div>`:''}</div></div>`}).join('')}
   ${!q?`<p class="hint">名前を入れると、ほかの人も探せます。</p>`:''}`;
 }
@@ -502,11 +503,9 @@ function fxConfetti(n){ return; // 紙吹雪は使わない
 // 検索欄：入力欄そのものは作り直さず、下の一覧だけ更新する（スマホの日本語入力・キーボードが途切れないように）
 function bindSearch(sel, set, listSel, html){
   const inp=$(sel); if(!inp || inp.dataset.bound) return; inp.dataset.bound='1';
-  let composing=false;
   const upd=()=>{ set(inp.value); const l=$(listSel); if(l){ l.innerHTML=html(); bindItems(); } };
-  inp.addEventListener('compositionstart',()=>composing=true);
-  inp.addEventListener('compositionend',()=>{ composing=false; upd(); });
-  inp.addEventListener('input',e=>{ if(composing||e.isComposing) return; upd(); });
+  inp.addEventListener('compositionend',()=>upd());
+  inp.addEventListener('input',()=>upd());   // 入力欄は作り直さないので、変換中（ひらがなのまま）でも一覧だけ更新してよい
   inp.addEventListener('keydown',e=>{ if(e.key==='Enter' && !e.isComposing) inp.blur(); });
 }
 function bindAll(){
