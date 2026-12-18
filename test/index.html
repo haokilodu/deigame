@@ -197,7 +197,22 @@ section.plain{border:none;box-shadow:none;padding:0;margin:0;background:none}
 #btnBack.off{opacity:.45}
 .backflow{display:inline-flex;align-items:center;gap:4px;margin:10px 0 0;padding:8px 14px;border:2px solid #D9CBB4;border-radius:999px;background:#fff;font-family:inherit;font-weight:900;font-size:.85rem;color:var(--ink);box-shadow:0 2px 0 #D9CBB4;cursor:pointer}
 footer #btnView.matback{flex:1;font-size:1rem;padding:13px 10px}
-.pvrow{gap:8px;flex-wrap:wrap}.pvbtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px;min-width:84px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:.85rem;cursor:pointer;opacity:.55}.pvbtn.on{opacity:1;border-color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.su-hero{text-align:center;padding:28px 12px 8px}
+.su-logo .icons{gap:6px}.su-title{font-size:1.7rem;font-weight:900;margin-top:10px;letter-spacing:.04em}
+.su-sub{display:inline-block;margin-top:6px;font-size:.85rem;font-weight:700;color:#fff;background:var(--grad);border-radius:999px;padding:3px 16px}
+.su-steps{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0 4px;font-size:.85rem;color:var(--sub);font-weight:700}
+.su-steps span{display:flex;align-items:center;gap:6px;opacity:.6}.su-steps span.on,.su-steps span.done{opacity:1;color:var(--ink)}
+.su-steps i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#E8DFD2;color:#fff;font-size:.8rem}
+.su-steps .on i{background:var(--grad)}.su-steps .done i{background:var(--good)}.su-steps b{width:36px;height:2px;background:var(--line)}
+.su-card{padding:20px}.su-card h2{font-size:1.1rem;justify-content:center;text-align:center}
+.su-lead{text-align:center;font-size:.85rem;color:var(--sub);margin:0 0 16px}
+.pvgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media (max-width:560px){.pvgrid{grid-template-columns:repeat(3,1fr);gap:8px}.pvbtn{font-size:.78rem;padding:14px 2px;white-space:nowrap}}
+.pvbtn{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px;border:2px solid var(--line);border-radius:16px;background:#fff;font:inherit;font-size:.9rem;font-weight:700;color:var(--sub);cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.pvbtn.on{border-color:var(--ink);color:var(--ink);background:#FFF8EC}
+.pvbtn em{position:absolute;top:6px;right:8px;font-style:normal;font-size:.8rem;color:#fff;background:var(--good);border-radius:50%;width:20px;height:20px;display:grid;place-items:center}
+.su-chosen{display:flex;align-items:center;justify-content:center;gap:8px;font-size:.85rem;color:var(--sub);margin:4px 0 0}
+.su-chosen .linkbtn{margin-left:4px}
 </style>
 </head>
 <body>
@@ -334,8 +349,8 @@ function render(){
   requestAnimationFrame(fxStats);
   $('#sCoins').textContent=S.coins; $('#sDebt').textContent=S.debt; $('#sPower').textContent=teamPower(); $('#sHead').textContent=S.members.length;
   $('#hdrPeriod').textContent = S.phase==='play' ? `第${S.t}期` : S.phase==='event' ? `第${S.t}期おわり` : S.phase==='end' ? '結果' : 'はじめる';
-  const isMat = VIEW==='mat' && S.phase!=='setup';
-  $('#hdFull').style.display = isMat?'none':''; $('#board').style.display = isMat?'none':''; $('#hdSlim').style.display = isMat?'':'none';
+  const isMat = VIEW==='mat' && S.phase!=='setup', isSetup = S.phase==='setup';
+  $('#hdFull').style.display = isMat||isSetup?'none':''; $('#board').style.display = isMat||isSetup?'none':''; $('#hdSlim').style.display = isMat?'':'none';
   $('#mPeriod').textContent=$('#hdrPeriod').textContent; $('#mPower').textContent=teamPower(); $('#mCoins').textContent=S.coins; $('#mDebt').textContent=S.debt; $('#mHead').textContent=S.members.length;
   $('#hdrStep').textContent = S.phase==='play' ? STEPS[S.step] : S.phase==='event' ? 'イベントを引く' : '';
   $('#steps').style.display = (S.phase==='play'||S.phase==='event')?'flex':'none';
@@ -350,21 +365,26 @@ function render(){
   else if(S.phase==='event') m.innerHTML=viewEventPick();
   else m.innerHTML=viewEnd();
   const nb=$('#btnNext');
-  nb.textContent = S.phase==='setup'?(presVals()?'この2人でスタート':'社長の価値観を選んでください'): S.phase==='end'?'はじめから': S.phase==='event'?'次の期へ': (S.step===4? (S.t===5?'ゲーム終了':'期を終える') : '次へ');
-  nb.disabled = (S.phase==='setup' && (S.members.length!==2 || !presVals())) || (S.phase==='event' && S.pendingEv.length!==2);
+  nb.textContent = S.phase==='setup'?((S.setupStep||0)===0?(presVals()?'次へ：はじめの2人を選ぶ':'価値観を選んでください'):(S.members.length===2?'この2人でゲームをはじめる':`あと${2-S.members.length}人選んでください`)): S.phase==='end'?'はじめから': S.phase==='event'?'次の期へ': (S.step===4? (S.t===5?'ゲーム終了':'期を終える') : '次へ');
+  nb.disabled = (S.phase==='setup' && ((S.setupStep||0)===0 ? !presVals() : (S.members.length!==2 || !presVals()))) || (S.phase==='event' && S.pendingEv.length!==2);
   // プレイシートは「いまの状況を見る」ための画面。ここからは進めず、必ず進行画面に戻ってから「次へ」
   const isMatV = VIEW==='mat' && S.phase!=='setup';
   ['#btnBack','#btnMenu','#btnNext'].forEach(q=>$(q).style.display=isMatV?'none':'');
+  if(S.phase==='setup'){ $('#btnMenu').style.display='none'; $('#btnBack').style.display=(S.setupStep||0)===1?'':'none'; }
+  document.body.classList.toggle('setup', S.phase==='setup');
   $('#btnView').classList.toggle('matback', isMatV); $('#btnView').classList.toggle('sub', !isMatV);
   bindAll();
 }
 
 function viewSetup(){
+  const pv=presVals(), st=S.setupStep||0;
+  const steps=`<div class="su-steps"><span class="${st===0?'on':'done'}"><i>${st===0?'1':'✓'}</i>社長の価値観</span><b></b><span class="${st===1?'on':''}"><i>2</i>はじめの2人</span></div>`;
+  const hero=`<div class="su-hero"><div class="su-logo">${icons('LKGUF',30)}</div><div class="su-title">DE&I経営ゲーム</div><div class="su-sub">ゲームの準備</div>${steps}</div>`;
+  if(st===0) return `${hero}<section class="su-card"><h2>あなたの会社の社長は、どの価値観を大事にしますか？</h2><p class="su-lead">いくつ選んでもかまいません（1つ以上）。選んだ価値観と合うソリューションを実施すると、社長の仕事力も上がります。ゲームが始まると変えられません。</p>
+  <div class="pvgrid">${'LKGUF'.split('').map(v=>`<button class="pvbtn ${has(pv,v)?'on':''}" data-pv="${v}">${icons(v,44)}<span>${VN[v]}</span>${has(pv,v)?'<em>✓</em>':''}</button>`).join('')}</div></section>`;
   const cand=PPL.filter(p=>p.power===2);
-  const pv=presVals();
-  return `<section><h2>社長の価値観を選ぶ</h2><p class="hint">社長が大事にする価値観を選んでください（いくつでも。1つ以上）。ここで選んだ価値観と合うソリューションを実施すると、社長の仕事力も上がります。ゲームが始まると変えられません。</p>
-  <div class="row pvrow">${'LKGUF'.split('').map(v=>`<button class="pvbtn ${has(pv,v)?'on':''}" data-pv="${v}">${icons(v,34)}<span>${VN[v]}</span></button>`).join('')}</div></section>
-  <section><h2>はじめの2人を選ぶ</h2><p class="hint">配られた仕事力2の人財カード2枚を選んでください。所持金7コインからスタートします。</p>
+  return `${hero}<div class="su-chosen"><span>社長の価値観</span>${icons(pv,26)}<button class="linkbtn" data-su="0">変える</button></div>
+  <section class="su-card"><h2>はじめの2人を選ぶ</h2><p class="su-lead">配られた仕事力2の人財カード2枚を選んでください（${S.members.length}/2人）。所持金7コインからスタートします。</p>
   <div class="list">${cand.map(p=>{const on=S.members.some(m=>m.id===p.id);return `<div class="item ${on?'sel':''}" data-setup="${p.id}">
    <div class="main"><div class="ttl"><span class="nm">${p.name}</span><span class="rom">${p.rom}</span></div><div class="meta">${icons(p.vals)}</div><div class="meta">仕事力 ${p.power} ${dots(p.power)}</div></div></div>`}).join('')}</div></section>`;
 }
@@ -526,6 +546,7 @@ function bindSearch(sel, set, listSel, html){
 function bindAll(){
   document.querySelectorAll('[data-setup]').forEach(el=>el.onclick=()=>{snap();const id=+el.dataset.setup;const i=S.members.findIndex(m=>m.id===id);
     if(i>=0) S.members.splice(i,1); else if(S.members.length<2) S.members.push({id,role:'emp'}); render();});
+  document.querySelectorAll('[data-su]').forEach(el=>el.onclick=()=>{S.setupStep=+el.dataset.su;render();window.scrollTo(0,0);});
   document.querySelectorAll('[data-pv]').forEach(el=>el.onclick=()=>{snap();const v=el.dataset.pv;const pv=presVals();S.presVals='LKGUF'.split('').filter(x=>x===v?!has(pv,x):has(pv,x)).join('');render();});
   document.querySelectorAll('[data-sf]').forEach(el=>el.onclick=()=>{solFilter=el.dataset.sf;render();});
   bindItems();
@@ -619,6 +640,7 @@ function tryHire(id){
 
 function next(){
   if(VIEW==='mat' && S.phase!=='setup') return;
+  if(S.phase==='setup' && (S.setupStep||0)===0){ if(!presVals()) return; S.setupStep=1; render(); window.scrollTo(0,0); return; }
   if(S.phase!=='end') snap();
   if(S.phase==='setup'){ if(S.members.length!==2 || !presVals()) return; S.phase='play'; S.t=1; S.step=0; S.startDone=false; addLog(`ゲーム開始（所持金7・社長の価値観：${[...presVals()].map(v=>VN[v]).join('・')}）`,0); return render(); }
   if(S.phase==='end'){ return confirmBox('はじめからやり直しますか？',()=>{ S=fresh(); render(); }); }
@@ -696,7 +718,7 @@ window.addEventListener('popstate',()=>{
   else { return; }  // 戻せるものがなければ、ふつうにページを戻る
   try{ history.pushState({deigame:1},''); }catch(e){}
 });
-$('#btnNext').onclick=next; $('#btnMenu').onclick=menu; $('#btnBack').onclick=back;
+$('#btnNext').onclick=next; $('#btnMenu').onclick=menu; $('#btnBack').onclick=()=>{ if(S.phase==='setup' && (S.setupStep||0)===1){ S.setupStep=0; render(); window.scrollTo(0,0); return; } back(); };
 $('#btnView').onclick=()=>{VIEW=VIEW==='mat'?'flow':'mat';render();window.scrollTo(0,0);};
 $('#logo').innerHTML='LKGUF'.split('').map(v=>`<img src="${ICON[v]}" alt="${VN[v]}">`).join('');
 
