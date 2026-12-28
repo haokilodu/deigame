@@ -688,7 +688,7 @@ function menu(){
     <li><b>部下</b>上司1人につき、すぐ下の層の3人まで。管理職を置くには、社長を経営幹部の層へ（無料）</li>
     <li><b>⑤給料</b>1人1コイン（社長も含む）</li>
     <li><b>借金</b>1コイン単位・上限10・利息なし。第5期のあとに残ると破産</li>
-    <li><b>イベント</b>1〜4期の終わりに2枚引く。人数や価値観を数えるときは、社長を入れない</li></ul></div>
+    <li><b>イベント</b>1〜4期の終わりに2枚引く。人数や価値観を数えるときは、社長を入れない。1の目で人がやめるイベントが2枚重なったときも、やめるのは合わせて1人</li></ul></div>
 `}[menuTab];
   openSheet(`<div class="sh-top mtop"><div class="r1"><h2>メニュー</h2><button class="linkbtn mrs" id="mReset">最初からやり直す</button><button class="x" onclick="closeSheet()">×</button></div>
   <div class="mtabs">${tabs.map(([k,l])=>`<button class="mtab ${menuTab===k?'on':''}" data-mt="${k}">${l}</button>`).join('')}</div></div>
