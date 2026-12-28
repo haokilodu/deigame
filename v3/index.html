@@ -276,7 +276,7 @@ function rawProtect(){ return setOf('s'); }
 function promoSet(){ return setOf('p'); }
 function boostOf(m){ const p=P(m.id); let b=0; for(const id of S.sols){ const s=SL(id); if(s.boost && [...s.vals].some(v=>has(p.vals,v))) b+=s.boost; } return b; }
 function powerOf(m){ return P(m.id).power + boostOf(m); }
-// 社長も価値観を1つ持ち、価値観が1つでも合うソリューションで仕事力が上がる（価値観の種類・離職・採用には数えない）
+// 社長も価値観を1つ持ち、価値観が1つでも合うソリューションで仕事力が上がる。価値観の種類には数える（2026-12-28決定）。離職・採用・人数・「〜の人がいる会社」には数えない
 function presVals(){ return S.presVals||''; }
 function presBoost(){ const pv=presVals(); let b=0; for(const id of S.sols){ const s=SL(id); if(s.boost && [...s.vals].some(v=>has(pv,v))) b+=s.boost; } return b; }
 function presPower(){ return 2 + presBoost(); }
@@ -284,7 +284,7 @@ function teamPower(){ return presPower() + S.members.reduce((a,m)=>a+powerOf(m),
 // 収入は全期とも仕事力÷2（端数は切り捨て）
 function incomeDiv(){ return 2; }
 function incomeAmt(){ return Math.floor(teamPower()/incomeDiv()); }
-function nVals(){ let s=''; for(const m of S.members) for(const v of P(m.id).vals) if(!has(s,v)) s+=v; return s.length; }
+function nVals(){ let s=presVals(); for(const m of S.members) for(const v of P(m.id).vals) if(!has(s,v)) s+=v; return s.length; }
 function hasVal(v){ return S.members.some(m=>has(P(m.id).vals,v)); }
 function count(r){ return S.members.filter(m=>m.role===r).length; }
 // 上の層の1人につき、すぐ下の層の部下は3人まで。管理職を置くには経営幹部の層に上司（社長または経営幹部）が必要
@@ -505,7 +505,7 @@ function viewEventPick(){
 function viewEnd(){
   const ok=S.debt===0 && S.coins>=0;
   return `<section><h2>結果</h2><div class="big">${ok?teamPower():'破産'}</div><p class="hint" style="text-align:center">${ok?'チームの仕事力が得点です。':(S.coins<0?'借金が上限を超え、コインがマイナスのため破産です。':'第5期のあとに借金が残ったため破産です。')}</p>
-  <table class="tbl"><tr><td>人財</td><td>${S.members.length}人</td></tr><tr><td>価値観の種類</td><td>${nVals()}種類</td></tr><tr><td>実施したソリューション</td><td>${S.sols.length}枚</td></tr><tr><td>残りのコイン</td><td>${S.coins}</td></tr></table></section>`+viewOrg();
+  <table class="tbl"><tr><td>人財</td><td>${S.members.length}人</td></tr><tr><td>価値観の種類（社長も含む）</td><td>${nVals()}種類</td></tr><tr><td>実施したソリューション</td><td>${S.sols.length}枚</td></tr><tr><td>残りのコイン</td><td>${S.coins}</td></tr></table></section>`+viewOrg();
 }
 
 
@@ -681,14 +681,14 @@ function menu(){
     <div class="chips"><span class="chip ${logFilter?'':'on'}" data-lf="0">すべて</span>${periods.slice().reverse().map(t=>`<span class="chip ${logFilter===t?'on':''}" data-lf="${t}">第${t}期</span>`).join('')}</div>
     ${groups||'<p class="meta">まだ記録はありません。</p>'}</div>
 `, rule:`  <div class="mcard"><ul class="rules">
-    <li><b>①収入</b>チームの仕事力2につき1コイン（端数は切り捨て・社長の分を含む）</li><li><b>社長</b>仕事力2・やめない。選んだ価値観と合うソリューションで仕事力が上がる（価値観の種類には数えない）</li>
+    <li><b>①収入</b>チームの仕事力2につき1コイン（端数は切り捨て・社長の分を含む）</li><li><b>社長</b>仕事力2・やめない。選んだ価値観と合うソリューションで仕事力が上がる。価値観の種類にも数える</li>
     <li><b>③離職</b>サイコロは1回だけ。出た価値観が守られていなければ1人やめる</li>
     <li><b>④採用</b>1回1コイン。価値観すべてに「採用」がそろえば成功</li>
     <li><b>昇進</b>社員→管理職 1コイン／管理職→経営幹部 2コイン</li>
     <li><b>部下</b>上司1人につき、すぐ下の層の3人まで。管理職を置くには、社長を経営幹部の層へ（無料）</li>
     <li><b>⑤給料</b>1人1コイン（社長も含む）</li>
     <li><b>借金</b>1コイン単位・上限10・利息なし。第5期のあとに残ると破産</li>
-    <li><b>イベント</b>1〜4期の終わりに2枚引く。人数や価値観を数えるときは、社長を入れない。1の目で人がやめるイベントが2枚重なったときも、やめるのは合わせて1人</li></ul></div>
+    <li><b>イベント</b>1〜4期の終わりに2枚引く。人数を数えるときは、社長を入れない。価値観の種類を数えるときは、社長も入れる。1の目で人がやめるイベントが2枚重なったときも、やめるのは合わせて1人</li></ul></div>
 `}[menuTab];
   openSheet(`<div class="sh-top mtop"><div class="r1"><h2>メニュー</h2><button class="linkbtn mrs" id="mReset">最初からやり直す</button><button class="x" onclick="closeSheet()">×</button></div>
   <div class="mtabs">${tabs.map(([k,l])=>`<button class="mtab ${menuTab===k?'on':''}" data-mt="${k}">${l}</button>`).join('')}</div></div>
